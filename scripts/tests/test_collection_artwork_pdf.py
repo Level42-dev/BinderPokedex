@@ -136,15 +136,14 @@ def test_paper_edge_export_keeps_artwork_centered_between_five_cuts(tmp_path):
     assert float(page.mediabox.height) / mm == pytest.approx(297, abs=0.001)
     operations = page.get_contents().operations
     tiles = [
-        (float(operands[4]) / mm, float(operands[5]) / mm)
+        tuple(float(operands[i]) / mm for i in (0, 3, 4, 5))
         for operands, operator in operations
-        if operator == b"cm" and operands[0] == 180 and operands[3] == 252
+        if operator == b"cm" and operands[0] > 100 and operands[3] > 100
     ]
     assert len(tiles) == 9
-    for (x, y), (expected_x, expected_y) in zip(
-        tiles, [(x, y) for y in (205.6, 111.7, 17.8) for x in (3.25, 73.25, 143.25)],
-    ):
-        assert (x, y) == pytest.approx((expected_x, expected_y), abs=0.001)
+    expected_positions = [(x, y) for y in (209.8, 116.6, 23.4) for x in (6, 76, 146)]
+    for tile, (x, y) in zip(tiles, expected_positions):
+        assert tile == pytest.approx((58, 81.2, x, y), abs=0.001)
 
     starts = [operands for operands, operator in operations if operator == b"m"]
     ends = [operands for operands, operator in operations if operator == b"l"]
@@ -154,11 +153,11 @@ def test_paper_edge_export_keeps_artwork_centered_between_five_cuts(tmp_path):
     ]
     assert len(starts) == len(ends) == 5
     for cut, expected in zip(cuts, [
-        (70, 297, 70, 15.3),
-        (140, 297, 140, 15.3),
-        (0, 203.1, 210, 203.1),
-        (0, 109.2, 210, 109.2),
-        (0, 15.3, 210, 15.3),
+        (70, 297, 70, 17.4),
+        (140, 297, 140, 17.4),
+        (0, 203.8, 210, 203.8),
+        (0, 110.6, 210, 110.6),
+        (0, 17.4, 210, 17.4),
     ]):
         assert cut == pytest.approx(expected, abs=0.001)
 

@@ -108,15 +108,14 @@ Weight:     80-90 g/m² (Standard)
 Use `--cut-layout paper-edge` for inserts and posters split into cards.
 Print at **100% / Actual size** on A4 in portrait. Keep the left, right and
 top paper edges. Cut vertically at **70 and 140 mm** from the left and
-horizontally at **93.9, 187.8 and 281.7 mm** from the top. The last cut
-removes the **15.3 mm** strip at the bottom.
+horizontally at **93.2, 186.4 and 279.6 mm** from the top. The last cut
+removes the **17.4 mm** strip at the bottom.
 
-Each piece measures **70 × 93.9 mm** with its border. The image remains
-**63.5 × 88.9 mm**, with **3.25 mm** of white space on each side and
-**2.5 mm** at the top and bottom. Use a test print to check that the larger
-pieces fit your binder sleeves and that your printer can print the complete
-image. Use borderless printing without automatic enlargement if needed.
-For the exact card dimensions, trim along the edges of the image.
+Each piece measures **70 × 93.2 mm**. The grid centers each image with a
+**6 mm white border on all four sides** and scales it proportionally to
+**58 × 81.2 mm**. Use a test print to check that the pieces fit your binder
+sleeves. For pieces measuring exactly **63.5 × 88.9 mm**, use the standard
+layout and trim along the edges of the image.
 
 Add `--cut-layout paper-edge` to `generate_pdf` for inserts. For a standalone
 poster, for example:

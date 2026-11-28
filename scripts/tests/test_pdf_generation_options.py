@@ -3,6 +3,8 @@ import sys
 from unittest.mock import MagicMock
 
 import pytest
+from pypdf import PdfReader
+from reportlab.lib.units import mm
 
 from scripts.pdf import generate_pdf
 from scripts.pdf.lib.generation_options import (
@@ -176,6 +178,39 @@ def test_pdf_output_filename_keeps_diagnostic_runs_separate():
         )
         == "Base1_DE_TEST_NO_IMAGES_NO_POSTER.pdf"
     )
+
+
+def test_paper_edge_insert_pdf_centers_and_scales_complete_cards(tmp_path):
+    source = {
+        "name": "Example",
+        "pokemon": [
+            {**_card(card_id), "types": ["Fire"]} for card_id in range(1, 10)
+        ],
+    }
+
+    assert generate_pdf._generate_variant_pdf(
+        variant_data=source,
+        language="en",
+        output_dir=tmp_path,
+        script_dir=tmp_path,
+        scope_name="Example",
+        skip_images=True,
+        skip_poster=True,
+        cut_layout="paper-edge",
+    )
+
+    pdf = PdfReader(tmp_path / "Example_EN_NO_IMAGES_NO_POSTER_PAPER_EDGE.pdf")
+    operations = pdf.pages[1].get_contents().operations
+    transforms = [
+        [float(value) for value in operands]
+        for operands, operator in operations
+        if operator == b"cm" and 0 < operands[0] < 1
+    ]
+    assert len(transforms) == 9
+    scale = 58 / 63.5
+    positions = [(x, y) for y in (209.8, 116.6, 23.4) for x in (6, 76, 146)]
+    for transform, (x, y) in zip(transforms, positions):
+        assert transform == pytest.approx((scale, 0, 0, scale, x * mm, y * mm), abs=0.001)
 
 
 def test_poster_page_mode_validation_rejects_unknown_values():

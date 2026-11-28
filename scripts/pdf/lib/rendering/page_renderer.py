@@ -16,6 +16,7 @@ import logging
 from typing import Tuple
 
 from reportlab.lib.colors import HexColor
+from reportlab.lib.units import mm
 
 try:
     from ..generation_options import validate_cut_layout
@@ -52,6 +53,7 @@ class PageStyle:
     GAP_X = GAP_X
     GAP_Y = GAP_Y
     CARDS_PER_PAGE = CARDS_PER_ROW * CARDS_PER_COLUMN
+    PAPER_EDGE_BORDER = 6 * mm
     
     # Colors
     BACKGROUND_COLOR = '#FFFFFF'
@@ -74,8 +76,14 @@ class PageRenderer:
         validate_cut_layout(cut_layout)
         self.style = PageStyle()
         self.use_paper_edges = cut_layout == "paper-edge"
+        self.card_scale = 1.0
         if self.use_paper_edges:
-            self.style.GAP_X = self.style.PAGE_WIDTH / self.style.CARDS_PER_ROW - self.style.CARD_WIDTH
+            gutter = 2 * self.style.PAPER_EDGE_BORDER
+            card_width = self.style.PAGE_WIDTH / self.style.CARDS_PER_ROW - gutter
+            self.card_scale = card_width / self.style.CARD_WIDTH
+            self.style.CARD_WIDTH = card_width
+            self.style.CARD_HEIGHT *= self.card_scale
+            self.style.GAP_X = self.style.GAP_Y = gutter
             self.grid_left = 0
             self.grid_top = self.style.PAGE_HEIGHT
         else:
@@ -111,7 +119,18 @@ class PageRenderer:
             **render_kwargs: Additional arguments for card_renderer.render_card()
         """
         x, y = self.calculate_card_position(card_index)
-        card_renderer.render_card(canvas_obj, pokemon_data, x, y, **render_kwargs)
+        if self.card_scale == 1.0:
+            card_renderer.render_card(canvas_obj, pokemon_data, x, y, **render_kwargs)
+            return
+
+        # Scale the complete card, including its typography and any SVG template.
+        canvas_obj.saveState()
+        try:
+            scale = self.card_scale
+            canvas_obj.transform(scale, 0, 0, scale, x, y)
+            card_renderer.render_card(canvas_obj, pokemon_data, 0, 0, **render_kwargs)
+        finally:
+            canvas_obj.restoreState()
     
     def calculate_card_position(self, card_index: int) -> Tuple[float, float]:
         """

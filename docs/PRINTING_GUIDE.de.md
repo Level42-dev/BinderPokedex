@@ -108,15 +108,15 @@ Gewicht:   80-90 g/m² (Standard)
 Das Druckraster `--cut-layout paper-edge` ist für Einleger und in Karten
 aufgeteilte Poster verfügbar. Es nutzt bei **A4, Hochformat und 100 %** die
 Papierkanten links, rechts und oben. Schneide senkrecht bei **70 und 140 mm**
-von links. Schneide waagerecht bei **93,9, 187,8 und 281,7 mm** von oben.
-Der letzte Schnitt trennt unten einen Papierstreifen von **15,3 mm** ab.
+von links. Schneide waagerecht bei **93,2, 186,4 und 279,6 mm** von oben.
+Der letzte Schnitt trennt unten einen Papierstreifen von **17,4 mm** ab.
 
-Die Stücke messen mit Rahmen **70 × 93,9 mm**. Das Motiv bleibt
-**63,5 × 88,9 mm** groß, mit **3,25 mm** Weißraum links und rechts sowie
-**2,5 mm** oben und unten. Prüfe mit einem Testdruck, ob die größeren
-Stücke in deine Bindertaschen passen und dein Drucker das Motiv vollständig
-druckt. Wähle bei Bedarf randlosen Druck ohne automatische Vergrößerung.
-Für das exakte Kartenmaß schneide entlang der Motivkanten.
+Die Stücke messen **70 × 93,2 mm**. Das Raster zentriert jedes Motiv mit
+**6 mm Weißraum an jeder Seite** und verkleinert es proportional auf
+**58 × 81,2 mm**. Ein Testdruck zeigt, ob die Zuschnitte in deine
+Bindertaschen passen. Für Zuschnitte im exakten Kartenmaß von
+**63,5 × 88,9 mm** verwende das Standardlayout und schneide entlang der
+Motivkanten.
 
 Für Einleger ergänzt du `--cut-layout paper-edge` beim Aufruf von
 `generate_pdf`. Für ein eigenständiges Poster etwa:
