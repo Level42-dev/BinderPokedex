@@ -207,8 +207,8 @@ def test_paper_edge_insert_pdf_centers_and_scales_complete_cards(tmp_path):
         if operator == b"cm" and 0 < operands[0] < 1
     ]
     assert len(transforms) == 9
-    scale = 58 / 63.5
-    positions = [(x, y) for y in (209.8, 116.6, 23.4) for x in (6, 76, 146)]
+    scale = 60 / 63.5
+    positions = [(x, y) for y in (208, 114, 20) for x in (5, 75, 145)]
     for transform, (x, y) in zip(transforms, positions):
         assert transform == pytest.approx((scale, 0, 0, scale, x * mm, y * mm), abs=0.001)
 

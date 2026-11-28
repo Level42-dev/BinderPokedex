@@ -141,9 +141,9 @@ def test_paper_edge_export_keeps_artwork_centered_between_five_cuts(tmp_path):
         if operator == b"cm" and operands[0] > 100 and operands[3] > 100
     ]
     assert len(tiles) == 9
-    expected_positions = [(x, y) for y in (209.8, 116.6, 23.4) for x in (6, 76, 146)]
+    expected_positions = [(x, y) for y in (208, 114, 20) for x in (5, 75, 145)]
     for tile, (x, y) in zip(tiles, expected_positions):
-        assert tile == pytest.approx((58, 81.2, x, y), abs=0.001)
+        assert tile == pytest.approx((60, 84, x, y), abs=0.001)
 
     starts = [operands for operands, operator in operations if operator == b"m"]
     ends = [operands for operands, operator in operations if operator == b"l"]
@@ -153,11 +153,11 @@ def test_paper_edge_export_keeps_artwork_centered_between_five_cuts(tmp_path):
     ]
     assert len(starts) == len(ends) == 5
     for cut, expected in zip(cuts, [
-        (70, 297, 70, 17.4),
-        (140, 297, 140, 17.4),
-        (0, 203.8, 210, 203.8),
-        (0, 110.6, 210, 110.6),
-        (0, 17.4, 210, 17.4),
+        (70, 297, 70, 15),
+        (140, 297, 140, 15),
+        (0, 203, 210, 203),
+        (0, 109, 210, 109),
+        (0, 15, 210, 15),
     ]):
         assert cut == pytest.approx(expected, abs=0.001)
 

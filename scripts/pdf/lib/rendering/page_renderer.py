@@ -53,7 +53,7 @@ class PageStyle:
     GAP_X = GAP_X
     GAP_Y = GAP_Y
     CARDS_PER_PAGE = CARDS_PER_ROW * CARDS_PER_COLUMN
-    PAPER_EDGE_BORDER = 6 * mm
+    PAPER_EDGE_BORDER = 5 * mm
     
     # Colors
     BACKGROUND_COLOR = '#FFFFFF'
