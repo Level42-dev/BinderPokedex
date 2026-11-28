@@ -72,6 +72,7 @@ from scripts.pdf.lib.cli_validator import (
 )
 from scripts.pdf.lib.constants import LANGUAGES
 from scripts.pdf.lib.generation_options import (
+    CUT_LAYOUTS,
     POSTER_PAGE_MODES,
     pdf_output_filename,
     prepare_variant_data,
@@ -244,6 +245,13 @@ Examples:
     )
 
     parser.add_argument(
+        "--cut-layout",
+        choices=CUT_LAYOUTS,
+        default="standard",
+        help="Use three paper edges as trim edges for 70 mm wide A4 pieces",
+    )
+
+    parser.add_argument(
         "--output-dir",
         type=Path,
         default=None,
@@ -385,6 +393,7 @@ Examples:
                     skip_images=args.skip_images,
                     skip_poster=args.skip_poster,
                     poster_page_mode=args.poster_page_mode,
+                    cut_layout=args.cut_layout,
                     test_mode=args.test,
                     card_template=args.card_template,
                     page_template=args.page_template,
@@ -448,6 +457,7 @@ Examples:
         skip_images=args.skip_images,
         skip_poster=args.skip_poster,
         poster_page_mode=args.poster_page_mode,
+        cut_layout=args.cut_layout,
         test_mode=args.test,
         card_template=args.card_template,
         page_template=args.page_template,
@@ -512,7 +522,8 @@ def generate_scope_pdf(scope_name: str, scope_file: Path, languages: list,
                        card_template: str = None, page_template: str = None, 
                        cover_template: str = None,
                        skip_poster: bool = False,
-                       poster_page_mode: str = "cards") -> int:
+                       poster_page_mode: str = "cards",
+                       cut_layout: str = "standard") -> int:
     """
     Generate PDF for a specific scope.
     
@@ -525,6 +536,7 @@ def generate_scope_pdf(scope_name: str, scope_file: Path, languages: list,
         skip_images: Skip image processing
         skip_poster: Skip an otherwise enabled poster page
         poster_page_mode: Render an enabled poster as cards or one full page
+        cut_layout: Cutting grid for card pages
         test_mode: Use only first 9 Pokemon for testing
         card_template: Optional SVG template for cards
         page_template: Optional SVG template for pages
@@ -568,6 +580,7 @@ def generate_scope_pdf(scope_name: str, scope_file: Path, languages: list,
                     skip_images=skip_images,
                     skip_poster=skip_poster,
                     poster_page_mode=poster_page_mode,
+                    cut_layout=cut_layout,
                     test_mode=test_mode,
                     scope_name=scope_name,
                     card_template=card_template,
@@ -719,6 +732,7 @@ def _generate_variant_pdf(
     cover_template=None,
     skip_poster=False,
     poster_page_mode="cards",
+    cut_layout="standard",
 ):
     """Generate a PDF for a scope (variant or pokedex)."""
     from scripts.pdf.lib.pdf_generator import ImageCache
@@ -741,6 +755,7 @@ def _generate_variant_pdf(
         skip_images=skip_images,
         skip_poster=skip_poster,
         poster_page_mode=poster_page_mode,
+        cut_layout=cut_layout,
         test_mode=test_mode,
     )
     
@@ -772,6 +787,7 @@ def _generate_variant_pdf(
         cover_template=cover_template,
         include_poster=not skip_poster,
         poster_page_mode=poster_page_mode,
+        cut_layout=cut_layout,
         scope_name=scope_name,
         poster_source_data=variant_data,
     )

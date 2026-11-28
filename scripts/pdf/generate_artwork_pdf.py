@@ -9,7 +9,7 @@ import yaml
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen.canvas import Canvas
 
-from scripts.pdf.lib.generation_options import POSTER_PAGE_MODES
+from scripts.pdf.lib.generation_options import CUT_LAYOUTS, POSTER_PAGE_MODES
 from scripts.pdf.lib.project_notice import PROJECT_URL, build_identity
 from scripts.pdf.lib.rendering.page_renderer import PageRenderer
 from scripts.pdf.lib.rendering.poster_page_renderer import PosterPageRenderer
@@ -33,7 +33,12 @@ def export_artwork(
     *,
     candidate: Path | None = None,
     page_mode: str = "full-page",
+    cut_layout: str = "standard",
 ) -> Path:
+    page_renderer = PageRenderer(cut_layout=cut_layout)
+    if cut_layout == "paper-edge" and page_mode != "cards":
+        raise ValueError("The paper-edge cutting layout requires --poster-page-mode cards")
+
     bundle = poster_bundle(scope)
     scope_data = load_poster_scope_data(bundle)
     if "collection" not in bundle.manifest.get("source", {}):
@@ -55,6 +60,8 @@ def export_artwork(
 
     output_dir.mkdir(parents=True, exist_ok=True)
     suffix = "-cards" if page_mode == "cards" else ""
+    if cut_layout == "paper-edge":
+        suffix += "-paper-edge"
     destination = output_dir / f"{poster_asset_slug(scope)}-{language}-a4{suffix}.pdf"
     with NamedTemporaryFile(dir=output_dir, suffix=".pdf", delete=False) as stream:
         staging = Path(stream.name)
@@ -67,7 +74,7 @@ def export_artwork(
         pdf.setTitle(title)
         pdf.setCreator(f"BinderPokedex ({version})")
         pdf.setSubject(f"{PROJECT_URL} | {source_ref}")
-        renderer.render_page(pdf, PageRenderer(), include_footer=False)
+        renderer.render_page(pdf, page_renderer, include_footer=False)
         pdf.showPage()
         pdf.save()
         staging.replace(destination)
@@ -82,13 +89,17 @@ def main() -> int:
     parser.add_argument("--scope", required=True, help="Standalone poster scope")
     parser.add_argument("--language", choices=SUPPORTED_LANGUAGES, default="en")
     parser.add_argument("--poster-page-mode", choices=POSTER_PAGE_MODES, default="full-page")
+    parser.add_argument(
+        "--cut-layout", choices=CUT_LAYOUTS, default="standard",
+        help="Use three paper edges as trim edges for 70 mm wide A4 pieces",
+    )
     parser.add_argument("--artwork", type=Path, help="Text-free candidate image for a local proof")
     parser.add_argument("--output-dir", type=Path, default=ROOT / "output" / "artwork")
     args = parser.parse_args()
     try:
         print(export_artwork(
             args.scope, args.language, args.output_dir,
-            candidate=args.artwork, page_mode=args.poster_page_mode,
+            candidate=args.artwork, page_mode=args.poster_page_mode, cut_layout=args.cut_layout,
         ))
     except (OSError, ValueError, yaml.YAMLError) as error:
         parser.exit(1, f"Artwork export failed: {error}\n")

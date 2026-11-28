@@ -103,6 +103,28 @@ Weight:     80-90 g/m² (Standard)
 
 ## ✂️ After Printing: Cutting
 
+### Using the A4 paper edges
+
+Use `--cut-layout paper-edge` for inserts and posters split into cards.
+Print at **100% / Actual size** on A4 in portrait. Keep the left, right and
+top paper edges. Cut vertically at **70 and 140 mm** from the left and
+horizontally at **93.9, 187.8 and 281.7 mm** from the top. The last cut
+removes the **15.3 mm** strip at the bottom.
+
+Each piece measures **70 × 93.9 mm** with its border. The image remains
+**63.5 × 88.9 mm**, with **3.25 mm** of white space on each side and
+**2.5 mm** at the top and bottom. Use a test print to check that the larger
+pieces fit your binder sleeves and that your printer can print the complete
+image. Use borderless printing without automatic enlargement if needed.
+For the exact card dimensions, trim along the edges of the image.
+
+Add `--cut-layout paper-edge` to `generate_pdf` for inserts. For a standalone
+poster, for example:
+
+```bash
+python -m scripts.pdf.generate_artwork_pdf --scope enton-sammlung --language de --poster-page-mode cards --cut-layout paper-edge
+```
+
 ### Extended Artwork Pages
 
 [Generate the standalone cutting PDF](USAGE.md#standalone-artwork-pdfs) and
@@ -131,9 +153,9 @@ Each card features:
 - 🛑 Cutting mat (optional, for safety)
 
 ### Instructions:
-1. **Follow the dashed lines**
-   - The dashed lines around each card show exactly where to cut
-   - They are positioned between cards (4mm spacing)
+1. **Choose the cutting lines**
+   - Cutting along the dashed lines in the middle of the 5 mm gaps leaves a white border.
+   - Trim along the image edges for **63.5 × 88.9 mm** pieces.
 
 2. **Cutting technique:**
    - Option A: Cut along dashed lines with scissors
@@ -153,7 +175,7 @@ Each card features:
 
 ## 📐 Size Verification
 
-After cutting, your cards should measure:
+Pieces trimmed along the image edges measure:
 
 ```
 ┌─────────────────────┐
@@ -246,7 +268,7 @@ A: For 151 cards about 1-2 hours with scissors, faster with craft knife and rule
 A: Only if cut too roughly. With steady hands and sharp tools, no problem.
 
 **Q: Do the cards really fit in binder sleeves?**  
-A: Yes! They're dimensioned exactly to TCG standard (63.5 × 88.9 mm).
+A: The image measures **63.5 × 88.9 mm**. If you keep the white border, check the fit in your sleeves with a test cut.
 
 ---
 

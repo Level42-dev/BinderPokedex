@@ -3,9 +3,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 import yaml
 from PIL import Image, ImageChops
 from pypdf import PdfReader
+from reportlab.lib.units import mm
 
 ROOT = Path(__file__).resolve().parents[2]
 SCOPE = "zapdos-sammlung"
@@ -115,6 +117,50 @@ def test_cards_export_draws_nine_physical_artwork_tiles_and_cutting_guides(tmp_p
         for operands, operator in operations
     ) == 9
     assert sum(operator == b"S" for _, operator in operations) == 8
+
+
+def test_paper_edge_export_keeps_artwork_centered_between_five_cuts(tmp_path):
+    env = collection_workspace(tmp_path)
+    master = tmp_path / "scene.png"
+    Image.new("RGB", (789, 1089), "#38285d").save(master, dpi=(100, 100))
+
+    result = run_export(
+        env, master, tmp_path, "--poster-page-mode", "cards", "--cut-layout", "paper-edge",
+    )
+
+    assert result.returncode == 0, result.stderr
+    pdf = PdfReader(tmp_path / "zapdos-sammlung-de-a4-cards-paper-edge.pdf")
+    assert len(pdf.pages) == 1
+    page = pdf.pages[0]
+    assert float(page.mediabox.width) / mm == pytest.approx(210, abs=0.001)
+    assert float(page.mediabox.height) / mm == pytest.approx(297, abs=0.001)
+    operations = page.get_contents().operations
+    tiles = [
+        (float(operands[4]) / mm, float(operands[5]) / mm)
+        for operands, operator in operations
+        if operator == b"cm" and operands[0] == 180 and operands[3] == 252
+    ]
+    assert len(tiles) == 9
+    for (x, y), (expected_x, expected_y) in zip(
+        tiles, [(x, y) for y in (205.6, 111.7, 17.8) for x in (3.25, 73.25, 143.25)],
+    ):
+        assert (x, y) == pytest.approx((expected_x, expected_y), abs=0.001)
+
+    starts = [operands for operands, operator in operations if operator == b"m"]
+    ends = [operands for operands, operator in operations if operator == b"l"]
+    cuts = [
+        tuple(float(value) / mm for value in (*start, *end))
+        for start, end in zip(starts, ends)
+    ]
+    assert len(starts) == len(ends) == 5
+    for cut, expected in zip(cuts, [
+        (70, 297, 70, 15.3),
+        (140, 297, 140, 15.3),
+        (0, 203.1, 210, 203.1),
+        (0, 109.2, 210, 109.2),
+        (0, 15.3, 210, 15.3),
+    ]):
+        assert cut == pytest.approx(expected, abs=0.001)
 
 
 def test_collection_description_and_wordmark_fit_their_own_cards(tmp_path):

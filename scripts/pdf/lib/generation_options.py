@@ -7,6 +7,7 @@ from typing import Any
 
 TEST_CARD_LIMIT = 9
 POSTER_PAGE_MODES = ("cards", "full-page")
+CUT_LAYOUTS = ("standard", "paper-edge")
 REMOTE_IMAGE_TAG = re.compile(
     r"\[image\]https?://.*?\[/image\]",
     flags=re.IGNORECASE,
@@ -21,6 +22,11 @@ def validate_poster_page_mode(value: str) -> None:
         )
 
 
+def validate_cut_layout(value: str) -> None:
+    if value not in CUT_LAYOUTS:
+        raise ValueError(f"cut_layout must be one of {', '.join(CUT_LAYOUTS)}")
+
+
 def pdf_output_filename(
     filename_base: str,
     language: str,
@@ -29,9 +35,11 @@ def pdf_output_filename(
     skip_poster: bool = False,
     poster_page_mode: str = "cards",
     test_mode: bool = False,
+    cut_layout: str = "standard",
 ) -> str:
     """Return a mode-specific filename that cannot replace a normal PDF."""
     validate_poster_page_mode(poster_page_mode)
+    validate_cut_layout(cut_layout)
     parts = [filename_base, language.upper()]
     if test_mode:
         parts.append("TEST")
@@ -41,6 +49,8 @@ def pdf_output_filename(
         parts.append("POSTER_FULL_PAGE")
     if skip_poster:
         parts.append("NO_POSTER")
+    if cut_layout == "paper-edge":
+        parts.append("PAPER_EDGE")
     return "_".join(parts) + ".pdf"
 
 

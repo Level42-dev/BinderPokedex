@@ -212,7 +212,16 @@ class RendererInitializer:
     """
     
     @staticmethod
-    def initialize_renderers(language: str, image_cache=None, variant_data: dict = None, type_translations: dict = None, card_template: str = None, cover_template: str = None):
+    def initialize_renderers(
+        language: str,
+        image_cache=None,
+        variant_data: dict = None,
+        type_translations: dict = None,
+        card_template: str = None,
+        cover_template: str = None,
+        *,
+        cut_layout: str = "standard",
+    ):
         """
         Initialize standard rendering components for PDF generation.
         
@@ -226,6 +235,7 @@ class RendererInitializer:
             type_translations: Optional type translations dict from API
             card_template: Optional SVG template for card rendering
             cover_template: Optional SVG template for cover rendering
+            cut_layout: Cutting grid for card pages
         
         Returns:
             Tuple of (card_renderer, page_renderer, cover_renderer)
@@ -253,7 +263,7 @@ class RendererInitializer:
             )
         
         # Initialize common renderers
-        page_renderer = PageRenderer()
+        page_renderer = PageRenderer(cut_layout=cut_layout)
         cover_renderer = CoverRenderer(language=language, image_cache=image_cache, cover_template=cover_template)
         
         if card_template:

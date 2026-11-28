@@ -103,6 +103,28 @@ Gewicht:   80-90 g/m² (Standard)
 
 ## ✂️ Nach dem Drucken: Ausschneiden
 
+### A4-Papierkanten als Schnittkanten nutzen
+
+Das Druckraster `--cut-layout paper-edge` ist für Einleger und in Karten
+aufgeteilte Poster verfügbar. Es nutzt bei **A4, Hochformat und 100 %** die
+Papierkanten links, rechts und oben. Schneide senkrecht bei **70 und 140 mm**
+von links. Schneide waagerecht bei **93,9, 187,8 und 281,7 mm** von oben.
+Der letzte Schnitt trennt unten einen Papierstreifen von **15,3 mm** ab.
+
+Die Stücke messen mit Rahmen **70 × 93,9 mm**. Das Motiv bleibt
+**63,5 × 88,9 mm** groß, mit **3,25 mm** Weißraum links und rechts sowie
+**2,5 mm** oben und unten. Prüfe mit einem Testdruck, ob die größeren
+Stücke in deine Bindertaschen passen und dein Drucker das Motiv vollständig
+druckt. Wähle bei Bedarf randlosen Druck ohne automatische Vergrößerung.
+Für das exakte Kartenmaß schneide entlang der Motivkanten.
+
+Für Einleger ergänzt du `--cut-layout paper-edge` beim Aufruf von
+`generate_pdf`. Für ein eigenständiges Poster etwa:
+
+```bash
+python -m scripts.pdf.generate_artwork_pdf --scope enton-sammlung --language de --poster-page-mode cards --cut-layout paper-edge
+```
+
 ### Extended Artwork Pages
 
 [Erzeuge das separate Schnitt-PDF](USAGE.de.md#eigenständige-artwork-pdfs) und
@@ -143,9 +165,9 @@ benötigt A3 im Querformat.
 - 🛑 Schneidunterlage (optional, für Sicherheit)
 
 ### Anleitung:
-1. **Gestrichelte Linien folgen**
-   - Die gestrickelten Linien um jede Karte zeigen genau wo du schneiden sollst
-   - Sie liegen im Abstand zwischen den Karten (4mm Abstand)
+1. **Schnittkanten wählen**
+   - Die gestrichelten Linien mittig im 5-mm-Zwischenraum ergeben Zuschnitte mit weißem Rahmen.
+   - Für **63,5 × 88,9 mm** schneide entlang der Motivkanten.
 
 2. **Schneidtechnik:**
    - Option A: Mit der Schere entlang der gestrichelten Linien schneiden
@@ -165,7 +187,7 @@ benötigt A3 im Querformat.
 
 ## 📐 Größenprüfung
 
-Nach dem Ausschneiden sollten die Karten diese Maße haben:
+Ein Zuschnitt entlang der Motivkanten hat diese Maße:
 
 ```
 ┌─────────────────────┐
@@ -258,7 +280,7 @@ A: Für 151 Karten ca. 1-2 Stunden mit der Schere, schneller mit Cutter-Messer u
 A: Nur wenn zu grob ausgeschnitten. Mit ruhiger Hand und scharfem Werkzeug kein Problem.
 
 **F: Passen die Karten wirklich in die Bindertaschen?**  
-A: Ja! Sie sind exakt nach TCG-Standard (63.5 × 88.9 mm) dimensioniert.
+A: Das Motiv misst **63,5 × 88,9 mm**. Wenn du den weißen Rahmen stehen lässt, prüfe die Größe deiner Bindertasche mit einem Testzuschnitt.
 
 ---
 

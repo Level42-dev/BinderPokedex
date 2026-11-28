@@ -43,6 +43,7 @@ class VariantPDFGenerator:
         scope_name: str = None,
         poster_source_data: dict = None,
         poster_page_mode: str = "cards",
+        cut_layout: str = "standard",
     ):
         """
         Initialize variant PDF generator.
@@ -62,6 +63,7 @@ class VariantPDFGenerator:
             scope_name: Explicit source filename scope for aggregate data
             poster_source_data: Complete unfiltered data used to validate routing
             poster_page_mode: Render poster as cuttable cards or one full page
+            cut_layout: Cutting grid for card pages
         """
         self.variant_data = variant_data
         self.language = language
@@ -97,7 +99,8 @@ class VariantPDFGenerator:
         self.card_renderer, self.page_renderer, self.variant_cover_renderer = \
             RendererInitializer.initialize_renderers(
                 language, image_cache, variant_data=variant_data, type_translations=self.type_translations, 
-                card_template=self.card_template, cover_template=self.cover_template
+                card_template=self.card_template, cover_template=self.cover_template,
+                cut_layout=cut_layout,
             )
         poster_scope = (
             scope_name
