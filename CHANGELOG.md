@@ -9,17 +9,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [10.3.0] - 2026-11-29
+
 ### Printable Artwork
 
 - Added eight standalone Pokémon collection posters with German titles and
-  A4 exports for whole-sheet viewing or cutting into nine cards. The Rayquaza
-  poster features Rayquaza and Mega Rayquaza above a storm.
+  A4 exports for whole-sheet viewing or cutting into nine cards.
 - Added Extended Artwork Pages with eight cuttable inserts around the original
   card. The first page uses the reviewed Bisasam (Bulbasaur) illustration for
-  Stellarkrone (Stellar Crown) 143/142. BinderPokedex exports the selected
-  artwork and supports ComfyUI generation for additional pages.
-- Publish the standalone artwork cutting PDFs as individual downloads
-  alongside the language ZIPs in future releases.
+  Stellarkrone (Stellar Crown) 143/142.
+- Published all nine standalone artwork cutting PDFs individually alongside
+  the language ZIPs.
+- Made the gap-free A4 print-area layout the default for cuttable artwork and
+  binder inserts, with fine edge-to-edge cutting guides.
+- Added the Binder Pokedex signature to the bottom-right corner of every
+  artwork page and recovered Pikachu's full tail in the Jungle panorama.
+
+## [10.2.0] - 2026-11-24
+
+### 🎴 Delta Reign (ME06)
+
+- Added 141 numbered binder inserts in German, English, French, Spanish, and
+  Italian, with original printed numbering and localized Special Energy names.
+- Opened all five Delta Reign PDFs with the approved nine-card panorama of
+  Kyogre, Mega Rayquaza, and Groudon, with localized set logos and set details.
 
 ### 🔧 Renderer Infrastructure
 
@@ -627,7 +640,4 @@ See git history for details.
 - **MINOR:** New features, backwards compatible
 - **PATCH:** Bug fixes, documentation updates
 
-**Current:** 4.3.0
-- Major version 4: Current architecture with pipeline system
-- Minor version 3: Image cache and name enrichment fixes
-- Patch version 0: Initial release of this version
+**Latest documented version** 10.2.0
