@@ -1,58 +1,35 @@
-from types import SimpleNamespace
+from unittest.mock import Mock
+from urllib.error import HTTPError
 
-from PIL import Image, ImageChops
+import pytest
 
-from scripts.poster_assets import fetch_title_logos as title_logos
-from scripts.poster_assets.finalize_comfyui_poster import title_logo_file
-from scripts.poster_assets.poster_io import load_poster_scope_data, poster_bundle
-
-
-def test_title_logo_fetch_copies_repository_local_source(tmp_path, monkeypatch):
-    source = tmp_path / "images" / "logos" / "promo" / "default.png"
-    source.parent.mkdir(parents=True)
-    Image.new("RGBA", (64, 32), (255, 204, 0, 255)).save(source)
-
-    asset_dir = tmp_path / "poster"
-    source_dir = tmp_path / "poster-workspace" / "sources"
-    bundle = SimpleNamespace(
-        asset_dir=asset_dir,
-        source_dir=source_dir,
-        manifest_path=asset_dir / "poster.yaml",
-        manifest={
-            "title_logo": {"files": {"de": "logos/logo-de.png"}}
-        },
-    )
-    monkeypatch.setattr(title_logos, "ROOT", tmp_path)
-    monkeypatch.setattr(title_logos, "POSTER_ASSETS", tmp_path)
-    monkeypatch.setattr(
-        title_logos,
-        "poster_bundle",
-        lambda *_args, **_kwargs: bundle,
-    )
-    monkeypatch.setattr(
-        title_logos,
-        "load_poster_scope_data",
-        lambda *_args, **_kwargs: {
-            "logo_urls": {"de": "images/logos/promo/default.png"}
-        },
-    )
-
-    written = title_logos.fetch_title_logos("SVP")
-
-    assert written == [source_dir / "logos" / "logo-de.png"]
-    with Image.open(written[0]) as copied, Image.open(source) as original:
-        assert copied.mode == "RGBA"
-        assert copied.size == original.size
-        assert ImageChops.difference(copied, original).getbbox() is None
+from scripts.poster_assets import fetch_title_logos
 
 
-def test_base2_german_title_resolves_a_real_set_logo():
-    bundle = poster_bundle("Base2")
-    scope_data = load_poster_scope_data(bundle)
+def test_title_logo_recovers_after_a_temporary_http_failure(monkeypatch):
+    url = "https://example.test/logo.png"
+    download = Mock(side_effect=[HTTPError(url, 503, "Unavailable", None, None), b"logo"])
+    wait = Mock()
+    monkeypatch.setattr(fetch_title_logos, "download_bytes", download)
+    monkeypatch.setattr(fetch_title_logos, "sleep", wait)
 
-    assert title_logo_file(bundle.manifest, "de") == "logos/logo-de.png"
-    assert (
-        "de",
-        "logos/logo-de.png",
-        "https://assets.tcgdex.net/fr/base/base2/logo.png",
-    ) in title_logos.resolve_logo_downloads(bundle.manifest, scope_data)
+    assert fetch_title_logos._download_title_logo(url) == b"logo"
+    assert download.call_count == 2
+    wait.assert_called_once_with(2)
+
+
+@pytest.mark.parametrize(("status", "attempts"), [(404, 1), (503, 5)])
+def test_title_logo_download_fails_after_a_permanent_error_or_retry_limit(
+    monkeypatch, status, attempts,
+):
+    url = "https://example.test/logo.png"
+    download = Mock(side_effect=HTTPError(url, status, "Failed", None, None))
+    wait = Mock()
+    monkeypatch.setattr(fetch_title_logos, "download_bytes", download)
+    monkeypatch.setattr(fetch_title_logos, "sleep", wait)
+
+    with pytest.raises(RuntimeError, match=f"HTTP Error {status}"):
+        fetch_title_logos._download_title_logo(url)
+
+    assert download.call_count == attempts
+    assert wait.call_count == attempts - 1

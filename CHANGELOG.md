@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   binder inserts, with fine edge-to-edge cutting guides.
 - Added the Binder Pokedex signature to the bottom-right corner of every
   artwork page and recovered Pikachu's full tail in the Jungle panorama.
+- Retry temporary title-logo download failures before verifying release assets.
 
 ## [10.2.0] - 2026-11-24
 
