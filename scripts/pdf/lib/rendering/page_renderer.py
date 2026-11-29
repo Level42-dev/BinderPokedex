@@ -54,6 +54,11 @@ class PageStyle:
     GAP_Y = GAP_Y
     CARDS_PER_PAGE = CARDS_PER_ROW * CARDS_PER_COLUMN
     PAPER_EDGE_BORDER = 5 * mm
+    # A4 printable area, with the insets measured from the physical paper edges.
+    PRINT_AREA_LEFT = 5.5 * mm
+    PRINT_AREA_RIGHT = 4 * mm
+    PRINT_AREA_TOP = 4.75 * mm
+    PRINT_AREA_BOTTOM = 4 * mm
     
     # Colors
     BACKGROUND_COLOR = '#FFFFFF'
@@ -77,21 +82,33 @@ class PageRenderer:
     def __init__(self, cut_layout: str = "standard"):
         validate_cut_layout(cut_layout)
         self.style = PageStyle()
-        self.use_paper_edges = cut_layout == "paper-edge"
+        self.cut_layout = cut_layout
         self.card_scale = 1.0
-        if self.use_paper_edges:
+        if cut_layout == "paper-edge":
             gutter = 2 * self.style.PAPER_EDGE_BORDER
             card_width = self.style.PAGE_WIDTH / self.style.CARDS_PER_ROW - gutter
             self.card_scale = card_width / self.style.CARD_WIDTH
-            self.style.CARD_WIDTH = card_width
-            self.style.CARD_HEIGHT *= self.card_scale
             self.style.GAP_X = self.style.GAP_Y = gutter
             self.grid_left = 0
             self.grid_top = self.style.PAGE_HEIGHT
+        elif cut_layout == "print-area":
+            width = self.style.PAGE_WIDTH - self.style.PRINT_AREA_LEFT - self.style.PRINT_AREA_RIGHT
+            height = self.style.PAGE_HEIGHT - self.style.PRINT_AREA_TOP - self.style.PRINT_AREA_BOTTOM
+            grid_width = self.style.CARDS_PER_ROW * self.style.CARD_WIDTH
+            grid_height = self.style.CARDS_PER_COLUMN * self.style.CARD_HEIGHT
+            self.card_scale = min(width / grid_width, height / grid_height)
+            self.style.GAP_X = self.style.GAP_Y = 0
+            self.grid_left = self.style.PRINT_AREA_LEFT + (width - grid_width * self.card_scale) / 2
+            self.grid_top = (
+                self.style.PAGE_HEIGHT - self.style.PRINT_AREA_TOP
+                - (height - grid_height * self.card_scale) / 2
+            )
         else:
             self.grid_left = self.style.PAGE_MARGIN - self.style.GAP_X / 2
             self.grid_top = self.style.PAGE_HEIGHT - self.style.PAGE_MARGIN + self.style.GAP_Y / 2
 
+        self.style.CARD_WIDTH *= self.card_scale
+        self.style.CARD_HEIGHT *= self.card_scale
         self.cell_width = self.style.CARD_WIDTH + self.style.GAP_X
         self.cell_height = self.style.CARD_HEIGHT + self.style.GAP_Y
     
@@ -167,7 +184,7 @@ class PageRenderer:
         Args:
             canvas_obj: ReportLab canvas object
         """
-        if self.use_paper_edges:
+        if self.cut_layout != "standard":
             canvas_obj.setLineWidth(self.style.PAPER_EDGE_GUIDE_LINE_WIDTH)
             canvas_obj.setStrokeColor(HexColor(self.style.PAPER_EDGE_GUIDE_COLOR))
             canvas_obj.setDash()
@@ -179,17 +196,22 @@ class PageRenderer:
         left, top = self.grid_left, self.grid_top
         columns, rows = self.style.CARDS_PER_ROW, self.style.CARDS_PER_COLUMN
         right = left + columns * self.cell_width
-        vertical_end = 0 if self.use_paper_edges else top - rows * self.cell_height
-        vertical_guides = range(1, columns) if self.use_paper_edges else range(columns + 1)
-        horizontal_guides = range(1, rows + 1) if self.use_paper_edges else range(rows + 1)
+        use_paper_edges = self.cut_layout == "paper-edge"
+        vertical_guides = range(1, columns) if use_paper_edges else range(columns + 1)
+        horizontal_guides = range(1, rows + 1) if use_paper_edges else range(rows + 1)
+        vertical_start, vertical_end = top, top - rows * self.cell_height
+        horizontal_start, horizontal_end = left, right
+        if self.cut_layout != "standard":
+            vertical_start, vertical_end = self.style.PAGE_HEIGHT, 0
+            horizontal_start, horizontal_end = 0, self.style.PAGE_WIDTH
 
         for col in vertical_guides:
             x = left + col * self.cell_width
-            canvas_obj.line(x, top, x, vertical_end)
+            canvas_obj.line(x, vertical_start, x, vertical_end)
 
         for row in horizontal_guides:
             y = top - row * self.cell_height
-            canvas_obj.line(left, y, right, y)
+            canvas_obj.line(horizontal_start, y, horizontal_end, y)
 
         canvas_obj.setDash()  # Reset to solid line
 

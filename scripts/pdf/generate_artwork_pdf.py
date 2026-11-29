@@ -36,8 +36,8 @@ def export_artwork(
     cut_layout: str = "standard",
 ) -> Path:
     page_renderer = PageRenderer(cut_layout=cut_layout)
-    if cut_layout == "paper-edge" and page_mode != "cards":
-        raise ValueError("The paper-edge cutting layout requires --poster-page-mode cards")
+    if cut_layout != "standard" and page_mode != "cards":
+        raise ValueError(f"The {cut_layout} cutting layout requires --poster-page-mode cards")
 
     bundle = poster_bundle(scope)
     scope_data = load_poster_scope_data(bundle)
@@ -60,8 +60,8 @@ def export_artwork(
 
     output_dir.mkdir(parents=True, exist_ok=True)
     suffix = "-cards" if page_mode == "cards" else ""
-    if cut_layout == "paper-edge":
-        suffix += "-paper-edge"
+    if cut_layout != "standard":
+        suffix += f"-{cut_layout}"
     destination = output_dir / f"{poster_asset_slug(scope)}-{language}-a4{suffix}.pdf"
     with NamedTemporaryFile(dir=output_dir, suffix=".pdf", delete=False) as stream:
         staging = Path(stream.name)
@@ -91,7 +91,7 @@ def main() -> int:
     parser.add_argument("--poster-page-mode", choices=POSTER_PAGE_MODES, default="full-page")
     parser.add_argument(
         "--cut-layout", choices=CUT_LAYOUTS, default="standard",
-        help="Use three paper edges as trim edges for 70 mm wide A4 pieces",
+        help="Choose the cutting guides and spacing for the A4 card grid",
     )
     parser.add_argument("--artwork", type=Path, help="Text-free candidate image for a local proof")
     parser.add_argument("--output-dir", type=Path, default=ROOT / "output" / "artwork")

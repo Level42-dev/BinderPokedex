@@ -128,6 +128,15 @@ Für Einleger ergänzt du `--cut-layout paper-edge` beim Aufruf von
 python -m scripts.pdf.generate_artwork_pdf --scope enton-sammlung --language de --poster-page-mode cards --cut-layout paper-edge
 ```
 
+### A4-Druckfläche mit aneinanderliegenden Motiven nutzen
+
+Das Druckraster `--cut-layout print-area` legt die Motive ohne Zwischenraum
+aneinander und behält ihre Proportionen bei. Ein volles Raster misst bei
+100 % ungefähr **200,5 × 280,7 mm**. Pro Feld ergeben sich
+**66,83 × 93,57 mm**. Schneide das Raster an den vier hellgrauen Außenlinien
+aus und trenne die Motive an den inneren Linien. Ein Testdruck zeigt,
+ob der bedruckbare Bereich deines Druckers das Raster vollständig abdeckt.
+
 ### Extended Artwork Pages
 
 [Erzeuge das separate Schnitt-PDF](USAGE.de.md#eigenständige-artwork-pdfs) und

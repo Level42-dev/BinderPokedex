@@ -119,17 +119,31 @@ def test_cards_export_draws_nine_physical_artwork_tiles_and_cutting_guides(tmp_p
     assert sum(operator == b"S" for _, operator in operations) == 8
 
 
-def test_paper_edge_export_keeps_artwork_centered_between_five_cuts(tmp_path):
+@pytest.mark.parametrize(
+    "cut_layout,width,height,first_x,bottom_y,step_x,step_y,cut_x,cut_y",
+    [
+        ("paper-edge", 60, 84, 5, 20, 70, 94, (70, 140), (203, 109, 15)),
+        (
+            "print-area", 200.5 / 3, 280.7 / 3, 5.5, 7.775,
+            200.5 / 3, 280.7 / 3,
+            (5.5, 72.333333, 139.166667, 206),
+            (288.475, 194.908333, 101.341667, 7.775),
+        ),
+    ],
+)
+def test_a4_card_export_geometry_and_fine_cutting_guides(
+    tmp_path, cut_layout, width, height, first_x, bottom_y, step_x, step_y, cut_x, cut_y,
+):
     env = collection_workspace(tmp_path)
     master = tmp_path / "scene.png"
     Image.new("RGB", (789, 1089), "#38285d").save(master, dpi=(100, 100))
 
     result = run_export(
-        env, master, tmp_path, "--poster-page-mode", "cards", "--cut-layout", "paper-edge",
+        env, master, tmp_path, "--poster-page-mode", "cards", "--cut-layout", cut_layout,
     )
 
     assert result.returncode == 0, result.stderr
-    pdf = PdfReader(tmp_path / "zapdos-sammlung-de-a4-cards-paper-edge.pdf")
+    pdf = PdfReader(tmp_path / f"zapdos-sammlung-de-a4-cards-{cut_layout}.pdf")
     assert len(pdf.pages) == 1
     page = pdf.pages[0]
     assert float(page.mediabox.width) / mm == pytest.approx(210, abs=0.001)
@@ -141,9 +155,10 @@ def test_paper_edge_export_keeps_artwork_centered_between_five_cuts(tmp_path):
         if operator == b"cm" and operands[0] > 100 and operands[3] > 100
     ]
     assert len(tiles) == 9
-    expected_positions = [(x, y) for y in (208, 114, 20) for x in (5, 75, 145)]
-    for tile, (x, y) in zip(tiles, expected_positions):
-        assert tile == pytest.approx((60, 84, x, y), abs=0.001)
+    for index, tile in enumerate(tiles):
+        row, column = divmod(index, 3)
+        x, y = first_x + column * step_x, bottom_y + (2 - row) * step_y
+        assert tile == pytest.approx((width, height, x, y), abs=0.001)
 
     widths = [float(operands[0]) for operands, operator in operations if operator == b"w"]
     strokes = [tuple(map(float, operands)) for operands, operator in operations if operator == b"RG"]
@@ -157,14 +172,9 @@ def test_paper_edge_export_keeps_artwork_centered_between_five_cuts(tmp_path):
         tuple(float(value) / mm for value in (*start, *end))
         for start, end in zip(starts, ends)
     ]
-    assert len(starts) == len(ends) == 5
-    for cut, expected in zip(cuts, [
-        (70, 297, 70, 0),
-        (140, 297, 140, 0),
-        (0, 203, 210, 203),
-        (0, 109, 210, 109),
-        (0, 15, 210, 15),
-    ]):
+    expected_cuts = [(x, 297, x, 0) for x in cut_x] + [(0, y, 210, y) for y in cut_y]
+    assert len(starts) == len(ends) == len(expected_cuts)
+    for cut, expected in zip(cuts, expected_cuts):
         assert cut == pytest.approx(expected, abs=0.001)
 
 

@@ -126,6 +126,14 @@ poster, for example:
 python -m scripts.pdf.generate_artwork_pdf --scope enton-sammlung --language de --poster-page-mode cards --cut-layout paper-edge
 ```
 
+### Using the A4 printable area
+
+Use `--cut-layout print-area` for tiles that touch on every shared edge.
+The grid scales the images proportionally. A full grid at 100% measures
+about **200.5 × 280.7 mm**, with **66.83 × 93.57 mm** per tile. Trim along
+the four outer light gray guides and separate the tiles along the inner
+guides. Use a test print to check that your printer covers the full grid.
+
 ### Extended Artwork Pages
 
 [Generate the standalone cutting PDF](USAGE.md#standalone-artwork-pdfs) and

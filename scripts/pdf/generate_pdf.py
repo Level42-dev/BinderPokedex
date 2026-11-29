@@ -248,7 +248,7 @@ Examples:
         "--cut-layout",
         choices=CUT_LAYOUTS,
         default="standard",
-        help="Use three paper edges as trim edges for 70 mm wide A4 pieces",
+        help="Choose the cutting guides and spacing for the A4 card grid",
     )
 
     parser.add_argument(

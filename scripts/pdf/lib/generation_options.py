@@ -7,7 +7,7 @@ from typing import Any
 
 TEST_CARD_LIMIT = 9
 POSTER_PAGE_MODES = ("cards", "full-page")
-CUT_LAYOUTS = ("standard", "paper-edge")
+CUT_LAYOUTS = ("standard", "paper-edge", "print-area")
 REMOTE_IMAGE_TAG = re.compile(
     r"\[image\]https?://.*?\[/image\]",
     flags=re.IGNORECASE,
@@ -49,8 +49,8 @@ def pdf_output_filename(
         parts.append("POSTER_FULL_PAGE")
     if skip_poster:
         parts.append("NO_POSTER")
-    if cut_layout == "paper-edge":
-        parts.append("PAPER_EDGE")
+    if cut_layout != "standard":
+        parts.append(cut_layout.replace("-", "_").upper())
     return "_".join(parts) + ".pdf"
 
 
