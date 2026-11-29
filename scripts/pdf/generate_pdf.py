@@ -73,6 +73,7 @@ from scripts.pdf.lib.cli_validator import (
 from scripts.pdf.lib.constants import LANGUAGES
 from scripts.pdf.lib.generation_options import (
     CUT_LAYOUTS,
+    DEFAULT_CUT_LAYOUT,
     POSTER_PAGE_MODES,
     pdf_output_filename,
     prepare_variant_data,
@@ -247,7 +248,7 @@ Examples:
     parser.add_argument(
         "--cut-layout",
         choices=CUT_LAYOUTS,
-        default="standard",
+        default=DEFAULT_CUT_LAYOUT,
         help="Choose the cutting guides and spacing for the A4 card grid",
     )
 
@@ -523,7 +524,7 @@ def generate_scope_pdf(scope_name: str, scope_file: Path, languages: list,
                        cover_template: str = None,
                        skip_poster: bool = False,
                        poster_page_mode: str = "cards",
-                       cut_layout: str = "standard") -> int:
+                       cut_layout: str = DEFAULT_CUT_LAYOUT) -> int:
     """
     Generate PDF for a specific scope.
     
@@ -732,7 +733,7 @@ def _generate_variant_pdf(
     cover_template=None,
     skip_poster=False,
     poster_page_mode="cards",
-    cut_layout="standard",
+    cut_layout=DEFAULT_CUT_LAYOUT,
 ):
     """Generate a PDF for a scope (variant or pokedex)."""
     from scripts.pdf.lib.pdf_generator import ImageCache

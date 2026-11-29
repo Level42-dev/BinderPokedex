@@ -771,19 +771,19 @@ such as `"#FFE3F2"` and `"#783465"`.
 
 Fetch cutouts through the regular workflow, render and review the candidate
 and card crops, then promote and validate the text-free master as described
-above. Export the promoted master as a single A4 artwork page:
+above. Export the promoted master in the A4 printable-area layout:
 
 ```sh
 python -m scripts.pdf.generate_artwork_pdf --scope glurak-sammlung --language de
 ```
 
-Add `--poster-page-mode cards` to export the artwork at the standard physical
-card size with the BinderPokedex cutting grid. The Glurak cuttable PDF is
-`output/artwork/glurak-sammlung-de-a4-cards.pdf`.
+The default export places nine cuttable tiles on the page and writes
+`output/artwork/glurak-sammlung-de-a4-cards.pdf`. Use `--cut-layout standard`
+for the previous card-size grid, or `--poster-page-mode full-page` for one
+continuous image in `output/artwork/glurak-sammlung-de-a4.pdf`.
 
 Use `--artwork <text-free-candidate.png>` for an unpromoted local proof or
-`--output-dir` to choose another destination. The default output is
-`output/artwork/glurak-sammlung-de-a4.pdf`. Print in A4 portrait at
+`--output-dir` to choose another destination. Print in A4 portrait at
 **100% / Actual size**.
 
 The checked-in German collection scopes are `glurak-sammlung`,

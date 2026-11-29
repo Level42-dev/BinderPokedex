@@ -6,6 +6,7 @@ import yaml
 from PIL import Image
 from pypdf import PdfReader
 from pypdf.generic import ContentStream
+from reportlab.lib.units import mm
 
 from scripts.poster_assets.extended_artwork import (
     CENTER,
@@ -191,7 +192,7 @@ def test_a4_export_draws_eight_physical_cards_and_all_cutting_guides(tmp_path: P
     image.paste("white", card_bounds(layout, CENTER))
     image.save(master, dpi=(300, 300))
 
-    output = export_artwork("test", "de", "Test", master, tmp_path)
+    output = export_artwork("test", "de", "Test", master, tmp_path, cut_layout="standard")
     reader = PdfReader(output)
     assert len(reader.pages) == 1
     page = reader.pages[0]
@@ -229,6 +230,33 @@ def test_a4_export_draws_eight_physical_cards_and_all_cutting_guides(tmp_path: P
                 assert len(aligned) == 2
                 assert any(abs(end_x - x) < 0.001 for end_x, _ in aligned)
                 assert any(abs(end_y - y) < 0.001 for _, end_y in aligned)
+
+
+def test_default_a4_export_uses_the_print_area_and_leaves_the_center_open(tmp_path: Path):
+    layout = build_print_layout(LAYOUT_NAME)
+    master = tmp_path / "master.png"
+    image = Image.new("RGB", (layout.width_px, layout.height_px), "steelblue")
+    image.paste("white", card_bounds(layout, CENTER))
+    image.save(master, dpi=(300, 300))
+
+    output = export_artwork("test", "de", "Test", master, tmp_path)
+    assert output.name == "test-de-a4-cards.pdf"
+    page, = PdfReader(output).pages
+    operations = page.get_contents().operations
+    tiles = [
+        tuple(map(float, operands)) for operands, op in operations
+        if op == b"cm" and operands[0] > 100
+    ]
+    assert sum(op == b"Do" for _, op in operations) == 8
+    assert sum(op == b"S" for _, op in operations) == 8
+    width, height = 200.5 * mm / 3, 280.7 * mm / 3
+    expected = [
+        (width, 0, 0, height, 5.5 * mm + column * width, 7.775 * mm + row * height)
+        for row in (2, 1, 0) for column in range(3) if (row, column) != (1, 1)
+    ]
+    assert len(tiles) == len(expected)
+    for actual, target in zip(tiles, expected):
+        assert actual == pytest.approx(target, abs=0.001)
 
 
 def test_a4_export_rejects_a_master_with_artwork_in_the_center(tmp_path: Path):

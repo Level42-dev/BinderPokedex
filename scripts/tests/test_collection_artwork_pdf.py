@@ -55,7 +55,7 @@ def test_export_uses_the_native_poster_overlay_and_keeps_it_inside_the_title_car
     background.save(master, dpi=(100, 100))
     output = tmp_path / "output"
 
-    result = run_export(env, master, output)
+    result = run_export(env, master, output, "--poster-page-mode", "full-page")
 
     assert result.returncode == 0, result.stderr
     files = list(output.iterdir())
@@ -86,7 +86,7 @@ def test_export_uses_the_native_poster_overlay_and_keeps_it_inside_the_title_car
 
 def test_missing_master_preserves_previous_export(tmp_path):
     env = collection_workspace(tmp_path)
-    previous = tmp_path / "zapdos-sammlung-de-a4.pdf"
+    previous = tmp_path / "zapdos-sammlung-de-a4-cards.pdf"
     previous.write_bytes(b"existing independent export")
 
     result = run_export(env, tmp_path / "missing.png", tmp_path)
@@ -102,10 +102,10 @@ def test_cards_export_draws_nine_physical_artwork_tiles_and_cutting_guides(tmp_p
     master = tmp_path / "scene.png"
     Image.new("RGB", (789, 1089), "#38285d").save(master, dpi=(100, 100))
 
-    result = run_export(env, master, tmp_path, "--poster-page-mode", "cards")
+    result = run_export(env, master, tmp_path, "--cut-layout", "standard")
 
     assert result.returncode == 0, result.stderr
-    pdf = PdfReader(tmp_path / "zapdos-sammlung-de-a4-cards.pdf")
+    pdf = PdfReader(tmp_path / "zapdos-sammlung-de-a4-cards-standard.pdf")
     assert len(pdf.pages) == 1
     page = pdf.pages[0]
     assert abs(float(page.mediabox.width) - 595.276) < 0.01
@@ -124,7 +124,7 @@ def test_cards_export_draws_nine_physical_artwork_tiles_and_cutting_guides(tmp_p
     [
         ("paper-edge", 60, 84, 5, 20, 70, 94, (70, 140), (203, 109, 15)),
         (
-            "print-area", 200.5 / 3, 280.7 / 3, 5.5, 7.775,
+            None, 200.5 / 3, 280.7 / 3, 5.5, 7.775,
             200.5 / 3, 280.7 / 3,
             (5.5, 72.333333, 139.166667, 206),
             (288.475, 194.908333, 101.341667, 7.775),
@@ -138,12 +138,12 @@ def test_a4_card_export_geometry_and_fine_cutting_guides(
     master = tmp_path / "scene.png"
     Image.new("RGB", (789, 1089), "#38285d").save(master, dpi=(100, 100))
 
-    result = run_export(
-        env, master, tmp_path, "--poster-page-mode", "cards", "--cut-layout", cut_layout,
-    )
+    options = ("--cut-layout", cut_layout) if cut_layout else ()
+    result = run_export(env, master, tmp_path, *options)
 
     assert result.returncode == 0, result.stderr
-    pdf = PdfReader(tmp_path / f"zapdos-sammlung-de-a4-cards-{cut_layout}.pdf")
+    suffix = f"-{cut_layout}" if cut_layout else ""
+    pdf = PdfReader(tmp_path / f"zapdos-sammlung-de-a4-cards{suffix}.pdf")
     assert len(pdf.pages) == 1
     page = pdf.pages[0]
     assert float(page.mediabox.width) / mm == pytest.approx(210, abs=0.001)

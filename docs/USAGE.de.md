@@ -155,6 +155,9 @@ PDF-Aktivierung.
 
 Führe die Befehle im Projektordner mit der BinderPokedex-Python-Umgebung aus.
 Beide Exporte verwenden Bilder aus dem Repository.
+Das A4-Druckflächenlayout `print-area` ist der Standard für neue
+Einleger- und Artwork-Exporte. Für die bisherigen Formate stehen
+`--cut-layout standard` und `--cut-layout paper-edge` zur Auswahl.
 
 ```sh
 python -m scripts.pdf.generate_artwork_pdf --scope glurak-sammlung --language de --poster-page-mode cards

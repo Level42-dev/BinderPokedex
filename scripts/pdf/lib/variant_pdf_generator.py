@@ -18,6 +18,7 @@ from pathlib import Path
 from reportlab.pdfgen import canvas
 
 from .constants import PAGE_HEIGHT, PAGE_WIDTH
+from .generation_options import DEFAULT_CUT_LAYOUT
 from .log_formatter import PDFStatus
 from .project_notice import append_project_notice, set_document_provenance
 from .rendering import PosterPageCollection
@@ -43,7 +44,7 @@ class VariantPDFGenerator:
         scope_name: str = None,
         poster_source_data: dict = None,
         poster_page_mode: str = "cards",
-        cut_layout: str = "standard",
+        cut_layout: str = DEFAULT_CUT_LAYOUT,
     ):
         """
         Initialize variant PDF generator.

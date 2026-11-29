@@ -10,6 +10,8 @@ from tempfile import NamedTemporaryFile, TemporaryDirectory
 import yaml
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
+from scripts.pdf.lib.generation_options import CUT_LAYOUTS, DEFAULT_CUT_LAYOUT
+
 from .create_comfyui_poster_workflow import build_outpaint_workflow, node
 from .layout import (
     DEFAULT_LAYOUT_NAME,
@@ -342,6 +344,7 @@ def collect(
 
 def export_artwork(
     slug: str, language: str, title: str, master: Path, output_dir: Path,
+    *, cut_layout: str = DEFAULT_CUT_LAYOUT,
 ) -> Path:
     from reportlab.lib.pagesizes import A4
     from reportlab.pdfgen.canvas import Canvas
@@ -352,6 +355,7 @@ def export_artwork(
 
     from .slice_poster import slice_artwork
 
+    page_renderer = PageRenderer(cut_layout=cut_layout)
     layout = build_print_layout(LAYOUT_NAME, PRINT_DPI)
     with Image.open(master) as loaded:
         if loaded.size != (layout.width_px, layout.height_px):
@@ -361,7 +365,8 @@ def export_artwork(
             raise ValueError("Extended artwork master must leave the middle cell blank")
 
     output_dir.mkdir(parents=True, exist_ok=True)
-    target = output_dir / f"{slug}-{language}-a4-cards.pdf"
+    suffix = "" if cut_layout == DEFAULT_CUT_LAYOUT else f"-{cut_layout}"
+    target = output_dir / f"{slug}-{language}-a4-cards{suffix}.pdf"
     with NamedTemporaryFile(dir=output_dir, suffix=".pdf", delete=False) as stream:
         staging = Path(stream.name)
     try:
@@ -373,8 +378,8 @@ def export_artwork(
             pdf.setCreator(f"BinderPokedex ({version})")
             pdf.setSubject(f"{PROJECT_URL} | {source_ref}")
             draw_poster_cards(
-                pdf, PageRenderer(), cards, (layout.columns, layout.rows),
-                include_footer=False, trim_marks=True,
+                pdf, page_renderer, cards, (layout.columns, layout.rows),
+                include_footer=False, trim_marks=cut_layout == "standard",
             )
             pdf.showPage()
             pdf.save()
@@ -384,7 +389,9 @@ def export_artwork(
     return target
 
 
-def export_reviewed_artwork(recipe_path: Path, output_dir: Path) -> Path:
+def export_reviewed_artwork(
+    recipe_path: Path, output_dir: Path, *, cut_layout: str = DEFAULT_CUT_LAYOUT,
+) -> Path:
     """Verify and export a checked-in Extended Artwork Page."""
     recipe = _read_recipe(recipe_path)
     bundle = ROOT / "assets" / "extended-artwork" / recipe["id"]
@@ -392,7 +399,10 @@ def export_reviewed_artwork(recipe_path: Path, output_dir: Path) -> Path:
     provenance = load_json(bundle / "provenance.json")
     verify_file(master, provenance["artwork_sha256"], label="Reviewed artwork")
     verify_file(recipe_path, provenance["recipe_sha256"], label="Reviewed recipe")
-    return export_artwork(recipe["id"], recipe["language"], recipe["title"], master, output_dir)
+    return export_artwork(
+        recipe["id"], recipe["language"], recipe["title"], master, output_dir,
+        cut_layout=cut_layout,
+    )
 
 
 def main() -> int:
@@ -411,6 +421,10 @@ def main() -> int:
     export_command.add_argument(
         "--output-dir", type=Path, default=ROOT / "output" / "extended-artwork",
     )
+    export_command.add_argument(
+        "--cut-layout", choices=CUT_LAYOUTS, default=DEFAULT_CUT_LAYOUT,
+        help="Choose the cutting guides and spacing for the A4 card grid",
+    )
 
     args = parser.parse_args()
     if args.command == "prepare":
@@ -426,7 +440,7 @@ def main() -> int:
     elif args.command == "collect":
         result = collect(args.recipe, args.job_dir, args.scan, args.output_dir)
     else:
-        result = export_reviewed_artwork(args.recipe, args.output_dir)
+        result = export_reviewed_artwork(args.recipe, args.output_dir, cut_layout=args.cut_layout)
     print(result)
     return 0
 

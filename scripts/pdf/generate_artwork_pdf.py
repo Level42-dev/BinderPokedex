@@ -9,7 +9,7 @@ import yaml
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen.canvas import Canvas
 
-from scripts.pdf.lib.generation_options import CUT_LAYOUTS, POSTER_PAGE_MODES
+from scripts.pdf.lib.generation_options import CUT_LAYOUTS, DEFAULT_CUT_LAYOUT, POSTER_PAGE_MODES
 from scripts.pdf.lib.project_notice import PROJECT_URL, build_identity
 from scripts.pdf.lib.rendering.page_renderer import PageRenderer
 from scripts.pdf.lib.rendering.poster_page_renderer import PosterPageRenderer
@@ -32,9 +32,11 @@ def export_artwork(
     output_dir: Path,
     *,
     candidate: Path | None = None,
-    page_mode: str = "full-page",
-    cut_layout: str = "standard",
+    page_mode: str = "cards",
+    cut_layout: str | None = None,
 ) -> Path:
+    if cut_layout is None:
+        cut_layout = DEFAULT_CUT_LAYOUT if page_mode == "cards" else "standard"
     page_renderer = PageRenderer(cut_layout=cut_layout)
     if cut_layout != "standard" and page_mode != "cards":
         raise ValueError(f"The {cut_layout} cutting layout requires --poster-page-mode cards")
@@ -60,7 +62,7 @@ def export_artwork(
 
     output_dir.mkdir(parents=True, exist_ok=True)
     suffix = "-cards" if page_mode == "cards" else ""
-    if cut_layout != "standard":
+    if page_mode == "cards" and cut_layout != DEFAULT_CUT_LAYOUT:
         suffix += f"-{cut_layout}"
     destination = output_dir / f"{poster_asset_slug(scope)}-{language}-a4{suffix}.pdf"
     with NamedTemporaryFile(dir=output_dir, suffix=".pdf", delete=False) as stream:
@@ -88,9 +90,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scope", required=True, help="Standalone poster scope")
     parser.add_argument("--language", choices=SUPPORTED_LANGUAGES, default="en")
-    parser.add_argument("--poster-page-mode", choices=POSTER_PAGE_MODES, default="full-page")
+    parser.add_argument("--poster-page-mode", choices=POSTER_PAGE_MODES, default="cards")
     parser.add_argument(
-        "--cut-layout", choices=CUT_LAYOUTS, default="standard",
+        "--cut-layout", choices=CUT_LAYOUTS,
         help="Choose the cutting guides and spacing for the A4 card grid",
     )
     parser.add_argument("--artwork", type=Path, help="Text-free candidate image for a local proof")

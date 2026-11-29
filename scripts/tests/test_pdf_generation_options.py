@@ -148,6 +148,7 @@ def test_variant_pdf_generation_filters_language_specific_cards(
 
 def test_pdf_output_filename_keeps_diagnostic_runs_separate():
     assert pdf_output_filename("Base1", "de") == "Base1_DE.pdf"
+    assert pdf_output_filename("Base1", "de", cut_layout="standard") == "Base1_DE_STANDARD.pdf"
     assert (
         pdf_output_filename("Base1", "de", test_mode=True)
         == "Base1_DE_TEST.pdf"
@@ -180,7 +181,19 @@ def test_pdf_output_filename_keeps_diagnostic_runs_separate():
     )
 
 
-def test_paper_edge_insert_pdf_centers_and_scales_complete_cards(tmp_path):
+@pytest.mark.parametrize(
+    "cut_layout,suffix,scale,positions",
+    [
+        ("paper-edge", "_PAPER_EDGE", 60 / 63.5, [
+            (x, y) for y in (208, 114, 20) for x in (5, 75, 145)
+        ]),
+        (None, "", 200.5 / 190.5, [
+            (x, y) for y in (194.908333, 101.341667, 7.775)
+            for x in (5.5, 72.333333, 139.166667)
+        ]),
+    ],
+)
+def test_insert_pdf_centers_and_scales_complete_cards(tmp_path, cut_layout, suffix, scale, positions):
     source = {
         "name": "Example",
         "pokemon": [
@@ -196,19 +209,17 @@ def test_paper_edge_insert_pdf_centers_and_scales_complete_cards(tmp_path):
         scope_name="Example",
         skip_images=True,
         skip_poster=True,
-        cut_layout="paper-edge",
+        **({"cut_layout": cut_layout} if cut_layout else {}),
     )
 
-    pdf = PdfReader(tmp_path / "Example_EN_NO_IMAGES_NO_POSTER_PAPER_EDGE.pdf")
+    pdf = PdfReader(tmp_path / f"Example_EN_NO_IMAGES_NO_POSTER{suffix}.pdf")
     operations = pdf.pages[1].get_contents().operations
     transforms = [
         [float(value) for value in operands]
         for operands, operator in operations
-        if operator == b"cm" and 0 < operands[0] < 1
+        if operator == b"cm" and 0 < operands[0] < 2 and operands[0] != 1
     ]
     assert len(transforms) == 9
-    scale = 60 / 63.5
-    positions = [(x, y) for y in (208, 114, 20) for x in (5, 75, 145)]
     for transform, (x, y) in zip(transforms, positions):
         assert transform == pytest.approx((scale, 0, 0, scale, x * mm, y * mm), abs=0.001)
 

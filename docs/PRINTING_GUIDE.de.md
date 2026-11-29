@@ -2,7 +2,7 @@
 
 ## Wichtig: Druckeinstellungen
 
-Die PDF **MUSS exakt zu 100%** ohne Skalierung gedruckt werden, damit die Kartengröße (63.5 × 88.9 mm) korrekt passt!
+Drucke die PDF bei **100 % / Tatsächliche Größe**, damit die Maße des gewählten Druckrasters stimmen.
 
 ---
 
@@ -130,7 +130,7 @@ python -m scripts.pdf.generate_artwork_pdf --scope enton-sammlung --language de 
 
 ### A4-Druckfläche mit aneinanderliegenden Motiven nutzen
 
-Das Druckraster `--cut-layout print-area` legt die Motive ohne Zwischenraum
+Das Standardraster `print-area` legt die Motive ohne Zwischenraum
 aneinander und behält ihre Proportionen bei. Ein volles Raster misst bei
 100 % ungefähr **200,5 × 280,7 mm**. Pro Feld ergeben sich
 **66,83 × 93,57 mm**. Schneide das Raster an den vier hellgrauen Außenlinien
@@ -140,10 +140,12 @@ ob der bedruckbare Bereich deines Druckers das Raster vollständig abdeckt.
 ### Extended Artwork Pages
 
 [Erzeuge das separate Schnitt-PDF](USAGE.de.md#eigenständige-artwork-pdfs) und
-drucke es auf **A4 im Hochformat bei 100 % / Tatsächliche Größe**. Schneide die
-acht Einleger entlang der Eckmarkierungen aus. Jeder Einleger misst
-**63,5 × 88,9 mm**. Sortiere sie in derselben 3×3-Anordnung wie auf dem PDF
-ein. Die Originalkarte kommt ins mittlere Fach.
+drucke es auf **A4 im Hochformat bei 100 % / Tatsächliche Größe**. Schneide
+die acht Einleger entlang der feinen Linien aus und sortiere sie in
+derselben 3×3-Anordnung wie auf dem PDF ein. Die Originalkarte kommt ins
+mittlere Fach. Verwende für Einleger in exakter Kartengröße
+(**63,5 × 88,9 mm**) den Export mit `--cut-layout standard` und dessen
+Eckmarkierungen.
 
 ### Lokale 2×2-Poster auf einer A4-Seite
 
@@ -178,11 +180,11 @@ benötigt A3 im Querformat.
 
 ### Anleitung:
 1. **Schnittkanten wählen**
-   - Die gestrichelten Linien mittig im 5-mm-Zwischenraum ergeben Zuschnitte mit weißem Rahmen.
-   - Für **63,5 × 88,9 mm** schneide entlang der Motivkanten.
+   - Im Druckflächenlayout führen die hellgrauen Linien um das Raster und zwischen den Feldern entlang.
+   - Im Layout `standard` schneidest du für **63,5 × 88,9 mm** direkt entlang der Motivkanten.
 
 2. **Schneidtechnik:**
-   - Option A: Mit der Schere entlang der gestrichelten Linien schneiden
+   - Option A: Mit der Schere entlang der Schnittlinien schneiden
    - Option B: Mit Cutter-Messer und Lineal für präzisere Ergebnisse
    - Tipp: Erst vertikal schneiden, dann horizontal
 
@@ -199,20 +201,9 @@ benötigt A3 im Querformat.
 
 ## 📐 Größenprüfung
 
-Ein Zuschnitt entlang der Motivkanten hat diese Maße:
-
-```
-┌─────────────────────┐
-│                     │
-│   63.5 mm Breite    │
-│                     │
-│ 88.9 mm             │
-│ Höhe                │
-│                     │
-└─────────────────────┘
-```
-
-**Test:** Karte sollte perfekt in eine Standard-TCG-Bindertasche passen!
+Im Druckflächenlayout misst ein Zuschnitt **66,83 × 93,57 mm**.
+Mit `--cut-layout standard` misst das Motiv **63,5 × 88,9 mm**.
+Prüfe die Passform an einer Bindertasche.
 
 ---
 
@@ -269,7 +260,7 @@ Ein Zuschnitt entlang der Motivkanten hat diese Maße:
 
 ✅ **Zum Ausschneiden:**
 - Mit einem scharfen Werkzeug arbeiten (stumpfe Scheren machen raue Kanten)
-- Mit der geraden Kante (gestrichelte Linie) anfangen
+- Mit einer geraden Schnittkante anfangen
 - Langsam und konzentriert arbeiten
 
 ---
@@ -292,7 +283,7 @@ A: Für 151 Karten ca. 1-2 Stunden mit der Schere, schneller mit Cutter-Messer u
 A: Nur wenn zu grob ausgeschnitten. Mit ruhiger Hand und scharfem Werkzeug kein Problem.
 
 **F: Passen die Karten wirklich in die Bindertaschen?**  
-A: Das Motiv misst **63,5 × 88,9 mm**. Wenn du den weißen Rahmen stehen lässt, prüfe die Größe deiner Bindertasche mit einem Testzuschnitt.
+A: Die Zuschnittgröße hängt vom gewählten Drucklayout ab. Prüfe die Größe deiner Bindertasche mit einem Testzuschnitt.
 
 ---
 

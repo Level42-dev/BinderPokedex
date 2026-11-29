@@ -131,6 +131,9 @@ PDF activation.
 
 From the repository root, run the export in your BinderPokedex Python
 environment. Both commands use checked-in artwork.
+New insert and artwork exports default to the A4 `print-area` layout.
+Use `--cut-layout standard` or `--cut-layout paper-edge` to select the
+previous layouts.
 
 ```sh
 python -m scripts.pdf.generate_artwork_pdf --scope glurak-sammlung --language de --poster-page-mode cards

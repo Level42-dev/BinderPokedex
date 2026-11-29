@@ -2,7 +2,7 @@
 
 ## ⚠️ Important: Print Settings
 
-The PDF **MUST be printed at exactly 100%** without any scaling to ensure the card size (63.5 × 88.9 mm) fits correctly!
+Print at **100% / Actual size** to preserve the dimensions of the selected layout.
 
 ---
 
@@ -128,7 +128,7 @@ python -m scripts.pdf.generate_artwork_pdf --scope enton-sammlung --language de 
 
 ### Using the A4 printable area
 
-Use `--cut-layout print-area` for tiles that touch on every shared edge.
+The default `print-area` layout places tiles together on every shared edge.
 The grid scales the images proportionally. A full grid at 100% measures
 about **200.5 × 280.7 mm**, with **66.83 × 93.57 mm** per tile. Trim along
 the four outer light gray guides and separate the tiles along the inner
@@ -138,9 +138,10 @@ guides. Use a test print to check that your printer covers the full grid.
 
 [Generate the standalone cutting PDF](USAGE.md#standalone-artwork-pdfs) and
 print it on **A4 in portrait at 100% / Actual size**. Cut the eight inserts
-using the marks at their corners. Each insert measures **63.5 × 88.9 mm**.
-Place them around the original card in the same 3×3 order as on the PDF.
-The original card goes in the middle sleeve.
+along the fine guides and place them around the original card in the same
+3×3 order as on the PDF. The original card goes in the middle sleeve.
+For exact **63.5 × 88.9 mm** inserts, export with `--cut-layout standard`
+and use the corner marks.
 
 ### Local 2×2 posters on one A4 sheet
 
@@ -163,11 +164,11 @@ Each card features:
 
 ### Instructions:
 1. **Choose the cutting lines**
-   - Cutting along the dashed lines in the middle of the 5 mm gaps leaves a white border.
-   - Trim along the image edges for **63.5 × 88.9 mm** pieces.
+   - In the printable-area layout the light gray guides run around the grid and between the tiles.
+   - With `--cut-layout standard`, trim along the artwork edges for **63.5 × 88.9 mm** pieces.
 
 2. **Cutting technique:**
-   - Option A: Cut along dashed lines with scissors
+   - Option A: Cut along the guides with scissors
    - Option B: Use craft knife and ruler for more precision
    - Tip: Cut vertically first, then horizontally
 
@@ -184,20 +185,9 @@ Each card features:
 
 ## 📐 Size Verification
 
-Pieces trimmed along the image edges measure:
-
-```
-┌─────────────────────┐
-│                     │
-│   63.5 mm Width     │
-│                     │
-│ 88.9 mm             │
-│ Height              │
-│                     │
-└─────────────────────┘
-```
-
-**Test:** Card should fit perfectly into a standard TCG binder sleeve!
+Pieces in the printable-area layout measure **66.83 × 93.57 mm**.
+With `--cut-layout standard`, the artwork measures **63.5 × 88.9 mm**.
+Check the fit in one binder sleeve.
 
 ---
 
@@ -254,7 +244,7 @@ Pieces trimmed along the image edges measure:
 
 ✅ **For cutting:**
 - Use sharp tools (dull scissors make rough edges)
-- Start with the straight edge (dashed line)
+- Start with a straight cut edge
 - Work slowly and carefully
 
 ---
@@ -277,7 +267,7 @@ A: For 151 cards about 1-2 hours with scissors, faster with craft knife and rule
 A: Only if cut too roughly. With steady hands and sharp tools, no problem.
 
 **Q: Do the cards really fit in binder sleeves?**  
-A: The image measures **63.5 × 88.9 mm**. If you keep the white border, check the fit in your sleeves with a test cut.
+A: The cut size depends on the selected layout. Check the fit in your sleeves with a test cut.
 
 ---
 
