@@ -2,7 +2,7 @@
 
 ## Wichtig: Druckeinstellungen
 
-Die PDF **MUSS exakt zu 100%** ohne Skalierung gedruckt werden, damit die Kartengröße (63.5 × 88.9 mm) korrekt passt!
+Drucke die PDF bei **100 % / Tatsächliche Größe**, damit die Maße des gewählten Druckrasters stimmen.
 
 ---
 
@@ -103,6 +103,50 @@ Gewicht:   80-90 g/m² (Standard)
 
 ## ✂️ Nach dem Drucken: Ausschneiden
 
+### A4-Papierkanten als Schnittkanten nutzen
+
+Das Druckraster `--cut-layout paper-edge` ist für Einleger und in Karten
+aufgeteilte Poster verfügbar. Es nutzt bei **A4, Hochformat und 100 %** die
+Papierkanten links, rechts und oben. Schneide senkrecht bei **70 und 140 mm**
+von links. Schneide waagerecht bei **94, 188 und 282 mm** von oben.
+Der letzte Schnitt trennt unten einen Papierstreifen von **15 mm** ab.
+Die feinen hellgrauen Schnittlinien sind durchgehend bis zum Blattrand
+angelegt. Die senkrechten Linien führen durch den unteren Reststreifen.
+
+Die Stücke messen **70 × 94 mm**. Das Raster zentriert jedes Motiv mit
+**5 mm Weißraum an jeder Seite** und verkleinert es proportional auf
+**60 × 84 mm**. Zwischen zwei Motiven liegen **10 mm**, mit der Schnittlinie
+genau in der Mitte. Ein Testdruck zeigt, ob die Zuschnitte in deine
+Bindertaschen passen. Für Zuschnitte im exakten Kartenmaß von
+**63,5 × 88,9 mm** verwende das Standardlayout und schneide entlang der
+Motivkanten.
+
+Für Einleger ergänzt du `--cut-layout paper-edge` beim Aufruf von
+`generate_pdf`. Für ein eigenständiges Poster etwa:
+
+```bash
+python -m scripts.pdf.generate_artwork_pdf --scope enton-sammlung --language de --poster-page-mode cards --cut-layout paper-edge
+```
+
+### A4-Druckfläche mit aneinanderliegenden Motiven nutzen
+
+Das Standardraster `print-area` legt die Motive ohne Zwischenraum
+aneinander und behält ihre Proportionen bei. Ein volles Raster misst bei
+100 % ungefähr **200,5 × 280,7 mm**. Pro Feld ergeben sich
+**66,83 × 93,57 mm**. Schneide das Raster an den vier hellgrauen Außenlinien
+aus und trenne die Motive an den inneren Linien. Ein Testdruck zeigt,
+ob der bedruckbare Bereich deines Druckers das Raster vollständig abdeckt.
+
+### Extended Artwork Pages
+
+[Erzeuge das separate Schnitt-PDF](USAGE.de.md#eigenständige-artwork-pdfs) und
+drucke es auf **A4 im Hochformat bei 100 % / Tatsächliche Größe**. Schneide
+die acht Einleger entlang der feinen Linien aus und sortiere sie in
+derselben 3×3-Anordnung wie auf dem PDF ein. Die Originalkarte kommt ins
+mittlere Fach. Verwende für Einleger in exakter Kartengröße
+(**63,5 × 88,9 mm**) den Export mit `--cut-layout standard` und dessen
+Eckmarkierungen.
+
 ### Lokale 2×2-Poster auf einer A4-Seite
 
 Ein mit `standard_2x2` erzeugtes Motiv liegt in den vier Feldern links oben:
@@ -135,12 +179,12 @@ benötigt A3 im Querformat.
 - 🛑 Schneidunterlage (optional, für Sicherheit)
 
 ### Anleitung:
-1. **Gestrichelte Linien folgen**
-   - Die gestrickelten Linien um jede Karte zeigen genau wo du schneiden sollst
-   - Sie liegen im Abstand zwischen den Karten (4mm Abstand)
+1. **Schnittkanten wählen**
+   - Im Druckflächenlayout führen die hellgrauen Linien um das Raster und zwischen den Feldern entlang.
+   - Im Layout `standard` schneidest du für **63,5 × 88,9 mm** direkt entlang der Motivkanten.
 
 2. **Schneidtechnik:**
-   - Option A: Mit der Schere entlang der gestrichelten Linien schneiden
+   - Option A: Mit der Schere entlang der Schnittlinien schneiden
    - Option B: Mit Cutter-Messer und Lineal für präzisere Ergebnisse
    - Tipp: Erst vertikal schneiden, dann horizontal
 
@@ -157,20 +201,9 @@ benötigt A3 im Querformat.
 
 ## 📐 Größenprüfung
 
-Nach dem Ausschneiden sollten die Karten diese Maße haben:
-
-```
-┌─────────────────────┐
-│                     │
-│   63.5 mm Breite    │
-│                     │
-│ 88.9 mm             │
-│ Höhe                │
-│                     │
-└─────────────────────┘
-```
-
-**Test:** Karte sollte perfekt in eine Standard-TCG-Bindertasche passen!
+Im Druckflächenlayout misst ein Zuschnitt **66,83 × 93,57 mm**.
+Mit `--cut-layout standard` misst das Motiv **63,5 × 88,9 mm**.
+Prüfe die Passform an einer Bindertasche.
 
 ---
 
@@ -227,7 +260,7 @@ Nach dem Ausschneiden sollten die Karten diese Maße haben:
 
 ✅ **Zum Ausschneiden:**
 - Mit einem scharfen Werkzeug arbeiten (stumpfe Scheren machen raue Kanten)
-- Mit der geraden Kante (gestrichelte Linie) anfangen
+- Mit einer geraden Schnittkante anfangen
 - Langsam und konzentriert arbeiten
 
 ---
@@ -250,7 +283,7 @@ A: Für 151 Karten ca. 1-2 Stunden mit der Schere, schneller mit Cutter-Messer u
 A: Nur wenn zu grob ausgeschnitten. Mit ruhiger Hand und scharfem Werkzeug kein Problem.
 
 **F: Passen die Karten wirklich in die Bindertaschen?**  
-A: Ja! Sie sind exakt nach TCG-Standard (63.5 × 88.9 mm) dimensioniert.
+A: Die Zuschnittgröße hängt vom gewählten Drucklayout ab. Prüfe die Größe deiner Bindertasche mit einem Testzuschnitt.
 
 ---
 

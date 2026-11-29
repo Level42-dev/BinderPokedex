@@ -9,6 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [10.3.0] - 2026-11-29
+
+### Printable Artwork
+
+- Added eight standalone Pokémon collection posters with German titles and
+  A4 exports for whole-sheet viewing or cutting into nine cards.
+- Added Extended Artwork Pages with eight cuttable inserts around the original
+  card. The first page uses the reviewed Bisasam (Bulbasaur) illustration for
+  Stellarkrone (Stellar Crown) 143/142.
+- Published all nine standalone artwork cutting PDFs individually alongside
+  the language ZIPs.
+- Made the gap-free A4 print-area layout the default for cuttable artwork and
+  binder inserts, with fine edge-to-edge cutting guides.
+- Added the Binder Pokedex signature to the bottom-right corner of every
+  artwork page and recovered Pikachu's full tail in the Jungle panorama.
+- Retry temporary title-logo download failures before verifying release assets.
+
 ## [10.2.0] - 2026-11-24
 
 ### 🎴 Delta Reign (ME06)

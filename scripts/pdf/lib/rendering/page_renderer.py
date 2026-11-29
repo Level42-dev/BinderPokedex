@@ -15,16 +15,18 @@ Features:
 import logging
 from typing import Tuple
 
-from reportlab.lib.units import mm
 from reportlab.lib.colors import HexColor
+from reportlab.lib.units import mm
 
 try:
+    from ..generation_options import validate_cut_layout
     from ..project_notice import FOOTER_TEXT
     from ..constants import (
         PAGE_WIDTH, PAGE_HEIGHT, PAGE_MARGIN, CARD_WIDTH, CARD_HEIGHT,
         CARDS_PER_ROW, CARDS_PER_COLUMN, GAP_X, GAP_Y
     )
 except ImportError:
+    from generation_options import validate_cut_layout
     from project_notice import FOOTER_TEXT
     # Fallback for direct imports
     from constants import (
@@ -51,6 +53,12 @@ class PageStyle:
     GAP_X = GAP_X
     GAP_Y = GAP_Y
     CARDS_PER_PAGE = CARDS_PER_ROW * CARDS_PER_COLUMN
+    PAPER_EDGE_BORDER = 5 * mm
+    # A4 printable area, with the insets measured from the physical paper edges.
+    PRINT_AREA_LEFT = 5.5 * mm
+    PRINT_AREA_RIGHT = 4 * mm
+    PRINT_AREA_TOP = 4.75 * mm
+    PRINT_AREA_BOTTOM = 4 * mm
     
     # Colors
     BACKGROUND_COLOR = '#FFFFFF'
@@ -61,6 +69,8 @@ class PageStyle:
     # Cutting guides
     GUIDE_LINE_WIDTH = 0.5
     GUIDE_DASH_PATTERN = (2, 2)
+    PAPER_EDGE_GUIDE_COLOR = "#B8B8B8"
+    PAPER_EDGE_GUIDE_LINE_WIDTH = 0.2
     
     # Footer
     FOOTER_FONT_SIZE = 6
@@ -69,9 +79,38 @@ class PageStyle:
 class PageRenderer:
     """Unified page layout renderer."""
     
-    def __init__(self):
-        """Initialize page renderer."""
+    def __init__(self, cut_layout: str = "standard"):
+        validate_cut_layout(cut_layout)
         self.style = PageStyle()
+        self.cut_layout = cut_layout
+        self.card_scale = 1.0
+        if cut_layout == "paper-edge":
+            gutter = 2 * self.style.PAPER_EDGE_BORDER
+            card_width = self.style.PAGE_WIDTH / self.style.CARDS_PER_ROW - gutter
+            self.card_scale = card_width / self.style.CARD_WIDTH
+            self.style.GAP_X = self.style.GAP_Y = gutter
+            self.grid_left = 0
+            self.grid_top = self.style.PAGE_HEIGHT
+        elif cut_layout == "print-area":
+            width = self.style.PAGE_WIDTH - self.style.PRINT_AREA_LEFT - self.style.PRINT_AREA_RIGHT
+            height = self.style.PAGE_HEIGHT - self.style.PRINT_AREA_TOP - self.style.PRINT_AREA_BOTTOM
+            grid_width = self.style.CARDS_PER_ROW * self.style.CARD_WIDTH
+            grid_height = self.style.CARDS_PER_COLUMN * self.style.CARD_HEIGHT
+            self.card_scale = min(width / grid_width, height / grid_height)
+            self.style.GAP_X = self.style.GAP_Y = 0
+            self.grid_left = self.style.PRINT_AREA_LEFT + (width - grid_width * self.card_scale) / 2
+            self.grid_top = (
+                self.style.PAGE_HEIGHT - self.style.PRINT_AREA_TOP
+                - (height - grid_height * self.card_scale) / 2
+            )
+        else:
+            self.grid_left = self.style.PAGE_MARGIN - self.style.GAP_X / 2
+            self.grid_top = self.style.PAGE_HEIGHT - self.style.PAGE_MARGIN + self.style.GAP_Y / 2
+
+        self.style.CARD_WIDTH *= self.card_scale
+        self.style.CARD_HEIGHT *= self.card_scale
+        self.cell_width = self.style.CARD_WIDTH + self.style.GAP_X
+        self.cell_height = self.style.CARD_HEIGHT + self.style.GAP_Y
     
     def create_page(self, canvas_obj) -> None:
         """
@@ -99,7 +138,18 @@ class PageRenderer:
             **render_kwargs: Additional arguments for card_renderer.render_card()
         """
         x, y = self.calculate_card_position(card_index)
-        card_renderer.render_card(canvas_obj, pokemon_data, x, y, **render_kwargs)
+        if self.card_scale == 1.0:
+            card_renderer.render_card(canvas_obj, pokemon_data, x, y, **render_kwargs)
+            return
+
+        # Scale the complete card, including its typography and any SVG template.
+        canvas_obj.saveState()
+        try:
+            scale = self.card_scale
+            canvas_obj.transform(scale, 0, 0, scale, x, y)
+            card_renderer.render_card(canvas_obj, pokemon_data, 0, 0, **render_kwargs)
+        finally:
+            canvas_obj.restoreState()
     
     def calculate_card_position(self, card_index: int) -> Tuple[float, float]:
         """
@@ -120,47 +170,72 @@ class PageRenderer:
         row = card_index // self.style.CARDS_PER_ROW
         col = card_index % self.style.CARDS_PER_ROW
         
-        x = self.style.PAGE_MARGIN + col * (self.style.CARD_WIDTH + self.style.GAP_X)
-        y = (self.style.PAGE_HEIGHT - self.style.PAGE_MARGIN - 
-             (row + 1) * self.style.CARD_HEIGHT - row * self.style.GAP_Y)
+        x = self.grid_left + col * self.cell_width + self.style.GAP_X / 2
+        y = self.grid_top - row * self.cell_height - self.style.GAP_Y / 2 - self.style.CARD_HEIGHT
         
         return (x, y)
     
     def draw_cutting_guides(self, canvas_obj) -> None:
         """
-        Draw cutting guides as a dashed grid.
+        Draw cutting guides for the selected layout.
         
-        Lines are drawn in the middle of gaps between cards,
-        with an outer frame around the entire card area.
+        Lines run between cards and along the boundaries that need trimming.
         
         Args:
             canvas_obj: ReportLab canvas object
         """
-        # Cutting guides: dashed lines between cards and outer frame
-        canvas_obj.setLineWidth(self.style.GUIDE_LINE_WIDTH)
-        canvas_obj.setStrokeColor(HexColor(self.style.GUIDE_COLOR))
-        canvas_obj.setDash(*self.style.GUIDE_DASH_PATTERN)
+        if self.cut_layout != "standard":
+            canvas_obj.setLineWidth(self.style.PAPER_EDGE_GUIDE_LINE_WIDTH)
+            canvas_obj.setStrokeColor(HexColor(self.style.PAPER_EDGE_GUIDE_COLOR))
+            canvas_obj.setDash()
+        else:
+            canvas_obj.setLineWidth(self.style.GUIDE_LINE_WIDTH)
+            canvas_obj.setStrokeColor(HexColor(self.style.GUIDE_COLOR))
+            canvas_obj.setDash(*self.style.GUIDE_DASH_PATTERN)
 
+        left, top = self.grid_left, self.grid_top
+        columns, rows = self.style.CARDS_PER_ROW, self.style.CARDS_PER_COLUMN
+        right = left + columns * self.cell_width
+        use_paper_edges = self.cut_layout == "paper-edge"
+        vertical_guides = range(1, columns) if use_paper_edges else range(columns + 1)
+        horizontal_guides = range(1, rows + 1) if use_paper_edges else range(rows + 1)
+        vertical_start, vertical_end = top, top - rows * self.cell_height
+        horizontal_start, horizontal_end = left, right
+        if self.cut_layout != "standard":
+            vertical_start, vertical_end = self.style.PAGE_HEIGHT, 0
+            horizontal_start, horizontal_end = 0, self.style.PAGE_WIDTH
 
-        # Calculate the center of the gap for the outer frame
-        gap_x = self.style.GAP_X
-        gap_y = self.style.GAP_Y
-        left = self.style.PAGE_MARGIN - gap_x / 2
-        top = self.style.PAGE_HEIGHT - self.style.PAGE_MARGIN + gap_y / 2
-        right = self.style.PAGE_MARGIN + self.style.CARDS_PER_ROW * self.style.CARD_WIDTH + (self.style.CARDS_PER_ROW - 1) * gap_x + gap_x / 2
-        bottom = top - self.style.CARDS_PER_COLUMN * self.style.CARD_HEIGHT - (self.style.CARDS_PER_COLUMN - 1) * gap_y - gap_y
+        for col in vertical_guides:
+            x = left + col * self.cell_width
+            canvas_obj.line(x, vertical_start, x, vertical_end)
 
-        # Draw vertical dashed lines between cards (in the middle of the gap)
-        for col in range(self.style.CARDS_PER_ROW + 1):
-            x = self.style.PAGE_MARGIN + col * self.style.CARD_WIDTH + (col - 0.5) * gap_x
-            canvas_obj.line(x, top, x, bottom)
-
-        # Draw horizontal dashed lines between cards (in the middle of the gap)
-        for row in range(self.style.CARDS_PER_COLUMN + 1):
-            y = self.style.PAGE_HEIGHT - self.style.PAGE_MARGIN - row * self.style.CARD_HEIGHT - (row - 0.5) * gap_y
-            canvas_obj.line(left, y, right, y)
+        for row in horizontal_guides:
+            y = top - row * self.cell_height
+            canvas_obj.line(horizontal_start, y, horizontal_end, y)
 
         canvas_obj.setDash()  # Reset to solid line
+
+    def draw_card_trim_marks(self, canvas_obj, card_indices: list[int]) -> None:
+        """Mark the exact edges of each printed card from outside its artwork."""
+        gap = min(self.style.GAP_X, self.style.GAP_Y)
+        inset, extent = gap / 20, gap / 3
+        canvas_obj.saveState()
+        canvas_obj.setLineWidth(self.style.GUIDE_LINE_WIDTH)
+        canvas_obj.setStrokeColor(HexColor(self.style.GUIDE_COLOR))
+        canvas_obj.setDash()
+        marks = canvas_obj.beginPath()
+        for index in card_indices:
+            left, bottom = self.calculate_card_position(index)
+            right = left + self.style.CARD_WIDTH
+            top = bottom + self.style.CARD_HEIGHT
+            for x, dx in ((left, -1), (right, 1)):
+                for y, dy in ((bottom, -1), (top, 1)):
+                    marks.moveTo(x + dx * inset, y)
+                    marks.lineTo(x + dx * extent, y)
+                    marks.moveTo(x, y + dy * inset)
+                    marks.lineTo(x, y + dy * extent)
+        canvas_obj.drawPath(marks)
+        canvas_obj.restoreState()
     
     def add_footer(self, canvas_obj, footer_text: str = None) -> None:
         """

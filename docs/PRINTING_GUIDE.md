@@ -2,7 +2,7 @@
 
 ## ⚠️ Important: Print Settings
 
-The PDF **MUST be printed at exactly 100%** without any scaling to ensure the card size (63.5 × 88.9 mm) fits correctly!
+Print at **100% / Actual size** to preserve the dimensions of the selected layout.
 
 ---
 
@@ -103,6 +103,46 @@ Weight:     80-90 g/m² (Standard)
 
 ## ✂️ After Printing: Cutting
 
+### Using the A4 paper edges
+
+Use `--cut-layout paper-edge` for inserts and posters split into cards.
+Print at **100% / Actual size** on A4 in portrait. Keep the left, right and
+top paper edges. Cut vertically at **70 and 140 mm** from the left and
+horizontally at **94, 188 and 282 mm** from the top. The last cut removes
+the **15 mm** strip at the bottom. Thin, light gray guides run continuously
+to the paper edges. The vertical guides extend through the bottom strip.
+
+Each piece measures **70 × 94 mm**. The grid centers each image with a
+**5 mm white border on all four sides** and scales it proportionally to
+**60 × 84 mm**. The cutting guide bisects the **10 mm** gap between images.
+Use a test print to check that the pieces fit your binder
+sleeves. For pieces measuring exactly **63.5 × 88.9 mm**, use the standard
+layout and trim along the edges of the image.
+
+Add `--cut-layout paper-edge` to `generate_pdf` for inserts. For a standalone
+poster, for example:
+
+```bash
+python -m scripts.pdf.generate_artwork_pdf --scope enton-sammlung --language de --poster-page-mode cards --cut-layout paper-edge
+```
+
+### Using the A4 printable area
+
+The default `print-area` layout places tiles together on every shared edge.
+The grid scales the images proportionally. A full grid at 100% measures
+about **200.5 × 280.7 mm**, with **66.83 × 93.57 mm** per tile. Trim along
+the four outer light gray guides and separate the tiles along the inner
+guides. Use a test print to check that your printer covers the full grid.
+
+### Extended Artwork Pages
+
+[Generate the standalone cutting PDF](USAGE.md#standalone-artwork-pdfs) and
+print it on **A4 in portrait at 100% / Actual size**. Cut the eight inserts
+along the fine guides and place them around the original card in the same
+3×3 order as on the PDF. The original card goes in the middle sleeve.
+For exact **63.5 × 88.9 mm** inserts, export with `--cut-layout standard`
+and use the corner marks.
+
 ### Local 2×2 posters on one A4 sheet
 
 A `standard_2x2` artwork uses the upper-left four slots: title at upper left,
@@ -123,12 +163,12 @@ Each card features:
 - 🛑 Cutting mat (optional, for safety)
 
 ### Instructions:
-1. **Follow the dashed lines**
-   - The dashed lines around each card show exactly where to cut
-   - They are positioned between cards (4mm spacing)
+1. **Choose the cutting lines**
+   - In the printable-area layout the light gray guides run around the grid and between the tiles.
+   - With `--cut-layout standard`, trim along the artwork edges for **63.5 × 88.9 mm** pieces.
 
 2. **Cutting technique:**
-   - Option A: Cut along dashed lines with scissors
+   - Option A: Cut along the guides with scissors
    - Option B: Use craft knife and ruler for more precision
    - Tip: Cut vertically first, then horizontally
 
@@ -145,20 +185,9 @@ Each card features:
 
 ## 📐 Size Verification
 
-After cutting, your cards should measure:
-
-```
-┌─────────────────────┐
-│                     │
-│   63.5 mm Width     │
-│                     │
-│ 88.9 mm             │
-│ Height              │
-│                     │
-└─────────────────────┘
-```
-
-**Test:** Card should fit perfectly into a standard TCG binder sleeve!
+Pieces in the printable-area layout measure **66.83 × 93.57 mm**.
+With `--cut-layout standard`, the artwork measures **63.5 × 88.9 mm**.
+Check the fit in one binder sleeve.
 
 ---
 
@@ -215,7 +244,7 @@ After cutting, your cards should measure:
 
 ✅ **For cutting:**
 - Use sharp tools (dull scissors make rough edges)
-- Start with the straight edge (dashed line)
+- Start with a straight cut edge
 - Work slowly and carefully
 
 ---
@@ -238,7 +267,7 @@ A: For 151 cards about 1-2 hours with scissors, faster with craft knife and rule
 A: Only if cut too roughly. With steady hands and sharp tools, no problem.
 
 **Q: Do the cards really fit in binder sleeves?**  
-A: Yes! They're dimensioned exactly to TCG standard (63.5 × 88.9 mm).
+A: The cut size depends on the selected layout. Check the fit in your sleeves with a test cut.
 
 ---
 

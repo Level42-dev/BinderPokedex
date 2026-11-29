@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
+from time import sleep
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
@@ -21,6 +22,20 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT_DIR = ROOT / "data" / "output"
+RETRY_DELAYS = (2, 4, 8, 16)
+RETRYABLE_HTTP_CODES = {408, 429, 500, 502, 503, 504}
+
+
+def _download_title_logo(url: str) -> bytes:
+    for delay in (*RETRY_DELAYS, None):
+        try:
+            return download_bytes(url)
+        except (HTTPError, URLError, TimeoutError) as exc:
+            permanent_http_error = isinstance(exc, HTTPError) and exc.code not in RETRYABLE_HTTP_CODES
+            if delay is None or permanent_http_error:
+                raise RuntimeError(f"Failed to download {url}: {exc}") from exc
+            print(f"Title-logo download failed for {url}: {exc}. Retrying in {delay}s.", file=sys.stderr)
+            sleep(delay)
 
 
 def resolve_logo_downloads(
@@ -91,10 +106,7 @@ def fetch_title_logos(scope: str, force: bool = False) -> list[Path]:
         parsed = urlparse(url)
         if parsed.scheme in {"http", "https"}:
             print(f"  - {language}: downloading {url}")
-            try:
-                image_bytes = download_bytes(url)
-            except (HTTPError, URLError, TimeoutError) as exc:
-                raise RuntimeError(f"Failed to download {url}: {exc}") from exc
+            image_bytes = _download_title_logo(url)
         elif not parsed.scheme:
             source = (ROOT / url).resolve()
             if not source.is_relative_to(ROOT.resolve()):

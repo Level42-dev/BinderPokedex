@@ -745,6 +745,147 @@ The output receives a `_NO_POSTER.pdf` suffix.
 exclusive: once poster discovery is bypassed, the section cover is the only
 introductory page and no poster presentation mode applies.
 
+
+## Standalone collection artwork
+
+A collection uses the normal poster manifest, render workflow, review and
+promotion. Start from `config/posters/glurak-sammlung/poster.yaml`. Define
+`source.collection.title` by language and list the selected Pokémon in
+`source.collection.featured_elements`. Use the exact Official Artwork IDs
+for special forms. The collection manifest is the source for the scene and
+title.
+
+Use `text_content.mode: title_only` for a title without a set summary. The
+standard 3×3 layout uses `text_cells.title` at row 1, column 2. The same
+bounded overlay is used for review crops and for the continuous PDF.
+Choose `text_content.mode: collection_profile` and provide localized
+`source.collection.description` text to use the center info panel for a
+Pokémon profile. The optional `text_content.title_style: cinzel_decorative`
+uses the bundled [Cinzel Decorative Black](../assets/fonts/cinzel-decorative/OFL.txt)
+font from its [upstream release](https://github.com/google/fonts/tree/3dd78844021e948ceb633d1dcee3f7885561b5d9/ofl/cinzeldecorative)
+for a warm gold wordmark. Choose `title_style: lilita_one` for the rounded
+[Lilita One](../assets/fonts/lilita-one/OFL.txt) wordmark from its
+[pinned source revision](https://github.com/google/fonts/tree/0b03411188731f960e8fa7064e940407ade0e6d4/ofl/lilitaone).
+Optional `text_content.title_colors.fill` and `.outline` accept color values
+such as `"#FFE3F2"` and `"#783465"`.
+
+Fetch cutouts through the regular workflow, render and review the candidate
+and card crops, then promote and validate the text-free master as described
+above. Export the promoted master in the A4 printable-area layout:
+
+```sh
+python -m scripts.pdf.generate_artwork_pdf --scope glurak-sammlung --language de
+```
+
+The default export places nine cuttable tiles on the page and writes
+`output/artwork/glurak-sammlung-de-a4-cards.pdf`. Use `--cut-layout standard`
+for the previous card-size grid, or `--poster-page-mode full-page` for one
+continuous image in `output/artwork/glurak-sammlung-de-a4.pdf`.
+
+Use `--artwork <text-free-candidate.png>` for an unpromoted local proof or
+`--output-dir` to choose another destination. Print in A4 portrait at
+**100% / Actual size**.
+
+The checked-in German collection scopes are `glurak-sammlung`,
+`schlaraffel-sammlung`, `pummeluff-sammlung`, `hopplo-sammlung`,
+`enton-sammlung`, `plinfa-sammlung`, `tragosso-sammlung` and
+[`rayquaza-sammlung`](../config/posters/rayquaza-sammlung/poster.yaml).
+Substitute any of these for `--scope` and use `--language de`. The Rayquaza
+poster places Rayquaza and Mega Rayquaza in the lower left and right slots.
+
+## Extended Artwork Pages
+
+An Extended Artwork Page expands one specific card's illustration across eight
+cards. The original card goes in the middle sleeve. The example is Bisasam
+(Bulbasaur), Stellarkrone (Stellar Crown) 143/142, with its
+[recipe](../config/extended-artwork/bisasam-scr-143.yaml) and
+[reviewed master](../assets/extended-artwork/bisasam-scr-143/master.png).
+
+### Export a reviewed page
+
+From the repository root, use the project's Python environment with the
+dependencies in `requirements.txt`:
+
+```sh
+python -m scripts.poster_assets.extended_artwork \
+    --recipe config/extended-artwork/bisasam-scr-143.yaml export
+```
+
+This command reads the checked-in master. It works without the reference card
+scan, a model or a render worker. It verifies the master and recipe against
+`provenance.json` and writes `output/extended-artwork/bisasam-scr-143-de-a4-cards.pdf`.
+Print in A4 portrait at **100% / Actual size**. Cut along the marks to get eight
+63.5 × 88.9 mm cards and place the original in the middle sleeve. Use
+`export --output-dir <directory>` to choose a different destination.
+
+### Review and register an externally generated extension
+
+The Bisasam master uses OpenAI image generation with the BinderPokedex kitchen
+layout as its reference. The reference holds the perspective and scale around
+a blank middle slot so the generator paints the eight surrounding areas.
+
+1. Establish the scene's geometry on the 3×3 page. Match the contours that
+   reach the card's edges. Leave the card area blank in the image sent to the
+   generator. For Bisasam, the reference used the existing kitchen layout.
+2. Register the resulting image to the 3×3 layout at 300 dpi (2368 × 3268 px).
+   Keep the central slot pure white. Use a local preview with the exact
+   original scan to judge the four joins, including scale and line direction.
+   Check the eight crops for detail, continuity and repeated objects.
+3. Version the reviewed `master.png` and `provenance.json` in
+   `assets/extended-artwork/<id>/`. Record the generator and SHA-256 checksums
+   of the reference inputs, raw render, print master and recipe as shown in
+   the [Bisasam provenance](../assets/extended-artwork/bisasam-scr-143/provenance.json).
+   Keep the scan and previews using it in the ignored workspace. Use the same
+   export command for a master produced by either workflow.
+
+### Render a new extension in ComfyUI
+
+ComfyUI generation is available per card. Create a recipe with a new ID, the card
+scan's URL and SHA-256, its border insets, pinned model settings, and a prompt
+describing how the scene continues at the edges. Use the recipe's optional
+`guide` to trace contours such as furniture, frames and walls in the original
+scan's pixel coordinates.
+The guide can extend past the scan on each side. The renderer positions it
+relative to the fixed middle card and uses it to condition the artwork.
+Use `guide.fixed_regions` for cutouts, architectural occlusions or other shapes
+whose positions must stay fixed during sampling. List polygons in the same
+card coordinates. Keep the unregistered scenery editable.
+For a color adjustment after rendering, `guide.palette_matches` specifies a
+polygon in the same coordinates, source and target RGB values, and contrast.
+An optional dominant RGB channel limits the adjustment to that material.
+When only one part of a page needs a new render, use an existing reviewed
+region for the rest. In `render_composition`, list the `painting` base and any
+overlays with their output hashes. Each overlay has a polygon and feather in
+render-canvas pixels. Optional cutout polygons retain foreground objects
+from the base when replacing a surface behind them.
+Run `compose --layer painting=... --layer <name>=...`
+with the same scan and job options as `prepare`. Collect the composition with
+the same command and review it with the original card centered.
+
+1. Cache the exact card scan from the recipe URL under the ignored
+   `tmp/extended-artwork/<id>/` directory. Prepare an immutable render job with
+   the recipe, scan and a new job directory.
+2. Follow [Poster Render Worker](POSTER_RENDER_WORKER.md) with the current
+   workspace's renderer settings. Retrieve the job, output image, `run.json`
+   and `comfyui.log`.
+3. Collect the returned job for review. Inspect the full scene and the preview
+   with the original centered in the physical 3×3 grid. Check all four card
+   edges for alignment. An object cut by the original card must resume in the
+   corresponding neighboring crop at the same scale and angle. Promote only
+   the reviewed `master.png` and `provenance.json` to `assets/extended-artwork/<id>/`. Keep
+   the scan and the preview with the original card in the ignored workspace.
+
+```sh
+recipe=config/extended-artwork/bisasam-scr-143.yaml
+work=tmp/extended-artwork/bisasam-scr-143
+python -m scripts.poster_assets.extended_artwork --recipe "$recipe" prepare \
+    --scan "$work/card.png" --job-dir "$work/job"
+# Run and retrieve the immutable job with the configured poster renderer.
+python -m scripts.poster_assets.extended_artwork --recipe "$recipe" collect \
+    --scan "$work/card.png" --job-dir "$work/returned" --output-dir "$work/review"
+# Review the eight crops with the original card in the center before promotion.
+```
+
 ## Local custom layouts without release-asset changes
 
 Custom layouts use an isolated poster-assets root below ignored `tmp/`. This

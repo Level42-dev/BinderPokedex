@@ -3,6 +3,8 @@ import sys
 from unittest.mock import MagicMock
 
 import pytest
+from pypdf import PdfReader
+from reportlab.lib.units import mm
 
 from scripts.pdf import generate_pdf
 from scripts.pdf.lib.generation_options import (
@@ -146,6 +148,7 @@ def test_variant_pdf_generation_filters_language_specific_cards(
 
 def test_pdf_output_filename_keeps_diagnostic_runs_separate():
     assert pdf_output_filename("Base1", "de") == "Base1_DE.pdf"
+    assert pdf_output_filename("Base1", "de", cut_layout="standard") == "Base1_DE_STANDARD.pdf"
     assert (
         pdf_output_filename("Base1", "de", test_mode=True)
         == "Base1_DE_TEST.pdf"
@@ -176,6 +179,49 @@ def test_pdf_output_filename_keeps_diagnostic_runs_separate():
         )
         == "Base1_DE_TEST_NO_IMAGES_NO_POSTER.pdf"
     )
+
+
+@pytest.mark.parametrize(
+    "cut_layout,suffix,scale,positions",
+    [
+        ("paper-edge", "_PAPER_EDGE", 60 / 63.5, [
+            (x, y) for y in (208, 114, 20) for x in (5, 75, 145)
+        ]),
+        (None, "", 200.5 / 190.5, [
+            (x, y) for y in (194.908333, 101.341667, 7.775)
+            for x in (5.5, 72.333333, 139.166667)
+        ]),
+    ],
+)
+def test_insert_pdf_centers_and_scales_complete_cards(tmp_path, cut_layout, suffix, scale, positions):
+    source = {
+        "name": "Example",
+        "pokemon": [
+            {**_card(card_id), "types": ["Fire"]} for card_id in range(1, 10)
+        ],
+    }
+
+    assert generate_pdf._generate_variant_pdf(
+        variant_data=source,
+        language="en",
+        output_dir=tmp_path,
+        script_dir=tmp_path,
+        scope_name="Example",
+        skip_images=True,
+        skip_poster=True,
+        **({"cut_layout": cut_layout} if cut_layout else {}),
+    )
+
+    pdf = PdfReader(tmp_path / f"Example_EN_NO_IMAGES_NO_POSTER{suffix}.pdf")
+    operations = pdf.pages[1].get_contents().operations
+    transforms = [
+        [float(value) for value in operands]
+        for operands, operator in operations
+        if operator == b"cm" and 0 < operands[0] < 2 and operands[0] != 1
+    ]
+    assert len(transforms) == 9
+    for transform, (x, y) in zip(transforms, positions):
+        assert transform == pytest.approx((scale, 0, 0, scale, x * mm, y * mm), abs=0.001)
 
 
 def test_poster_page_mode_validation_rejects_unknown_values():
