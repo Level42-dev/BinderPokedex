@@ -277,6 +277,7 @@ class PosterPageRenderer:
             self.scope,
             localized_poster,
             localized_poster.parent / "cards",
+            for_pdf=True,
         )
         return self._card_paths
 

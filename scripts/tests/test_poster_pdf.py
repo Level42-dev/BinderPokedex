@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
-from PIL import Image
+from PIL import Image, ImageChops
 from reportlab.lib.units import mm
 
 from scripts.pdf.lib.rendering.page_renderer import PageRenderer
@@ -17,6 +17,7 @@ from scripts.pdf.lib.rendering.poster_page_renderer import (
 from scripts.pdf.lib.variant_pdf_generator import VariantPDFGenerator
 from scripts.poster_assets.layout import physical_layout_size_mm
 from scripts.poster_assets.poster_io import PosterBundle
+from scripts.poster_assets.slice_poster import slice_poster
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -36,6 +37,27 @@ def test_enabled_poster_page_draws_all_nine_physical_cards():
     for call in canvas.drawImage.call_args_list:
         assert call.kwargs["width"] == page_renderer.style.CARD_WIDTH
         assert call.kwargs["height"] == page_renderer.style.CARD_HEIGHT
+
+
+def test_base2_pdf_crop_recovers_pikachu_tail_from_source_gutter(tmp_path):
+    renderer = PosterPageRenderer.from_variant_data({"set_id": "Base2"}, "de")
+    assert renderer is not None
+    source_path = tmp_path / "poster.png"
+    source_path.write_bytes(renderer.artwork_path.read_bytes())
+    renderer._prepare_localized_poster = MagicMock(return_value=source_path)
+    normal = slice_poster("Base2", source_path, tmp_path / "review-cards")
+    printable = renderer._prepare_cards()
+
+    for index, (before, after) in enumerate(zip(normal, printable, strict=True)):
+        if index == 6:
+            with Image.open(before) as original, Image.open(after) as card:
+                assert card.size == original.size == (750, 1050)
+                assert ImageChops.difference(original, card).getbbox() == (600, 189, 750, 588)
+                assert original.getpixel((749, 435))[0] > 230  # Yellow touches the cut.
+                assert card.getpixel((749, 435))[0] < 100  # Foliage at the new edge.
+                assert card.getpixel((708, 435))[0] > 230
+        else:
+            assert before.read_bytes() == after.read_bytes()
 
 
 def test_enabled_full_page_draws_one_continuous_physical_poster():

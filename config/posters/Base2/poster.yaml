@@ -20,6 +20,11 @@ pdf:
   enabled: true
   artwork_file: poster-flux2-artwork.png
   insertion: after_first_section_cover
+  card_right_gutter_extensions:
+    r3_c1:  # Recover Pikachu's tail tip without moving the whole crop.
+      width_mm: 3.8
+      start_x_ratio: 0.80
+      y_ratios: [0.18, 0.28, 0.46, 0.56]  # Fade in, hold, fade out.
 artwork:
   promoted_file: poster-flux2-artwork.png
   provenance_file: poster-flux2-provenance.json
