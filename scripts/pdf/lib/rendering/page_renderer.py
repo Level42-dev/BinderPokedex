@@ -64,6 +64,8 @@ class PageStyle:
     # Cutting guides
     GUIDE_LINE_WIDTH = 0.5
     GUIDE_DASH_PATTERN = (2, 2)
+    PAPER_EDGE_GUIDE_COLOR = "#B8B8B8"
+    PAPER_EDGE_GUIDE_LINE_WIDTH = 0.2
     
     # Footer
     FOOTER_FONT_SIZE = 6
@@ -158,27 +160,32 @@ class PageRenderer:
     
     def draw_cutting_guides(self, canvas_obj) -> None:
         """
-        Draw cutting guides as a dashed grid.
+        Draw cutting guides for the selected layout.
         
         Lines run between cards and along the boundaries that need trimming.
         
         Args:
             canvas_obj: ReportLab canvas object
         """
-        canvas_obj.setLineWidth(self.style.GUIDE_LINE_WIDTH)
-        canvas_obj.setStrokeColor(HexColor(self.style.GUIDE_COLOR))
-        canvas_obj.setDash(*self.style.GUIDE_DASH_PATTERN)
+        if self.use_paper_edges:
+            canvas_obj.setLineWidth(self.style.PAPER_EDGE_GUIDE_LINE_WIDTH)
+            canvas_obj.setStrokeColor(HexColor(self.style.PAPER_EDGE_GUIDE_COLOR))
+            canvas_obj.setDash()
+        else:
+            canvas_obj.setLineWidth(self.style.GUIDE_LINE_WIDTH)
+            canvas_obj.setStrokeColor(HexColor(self.style.GUIDE_COLOR))
+            canvas_obj.setDash(*self.style.GUIDE_DASH_PATTERN)
 
         left, top = self.grid_left, self.grid_top
         columns, rows = self.style.CARDS_PER_ROW, self.style.CARDS_PER_COLUMN
         right = left + columns * self.cell_width
-        bottom = top - rows * self.cell_height
+        vertical_end = 0 if self.use_paper_edges else top - rows * self.cell_height
         vertical_guides = range(1, columns) if self.use_paper_edges else range(columns + 1)
         horizontal_guides = range(1, rows + 1) if self.use_paper_edges else range(rows + 1)
 
         for col in vertical_guides:
             x = left + col * self.cell_width
-            canvas_obj.line(x, top, x, bottom)
+            canvas_obj.line(x, top, x, vertical_end)
 
         for row in horizontal_guides:
             y = top - row * self.cell_height

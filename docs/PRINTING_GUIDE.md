@@ -109,7 +109,8 @@ Use `--cut-layout paper-edge` for inserts and posters split into cards.
 Print at **100% / Actual size** on A4 in portrait. Keep the left, right and
 top paper edges. Cut vertically at **70 and 140 mm** from the left and
 horizontally at **94, 188 and 282 mm** from the top. The last cut removes
-the **15 mm** strip at the bottom.
+the **15 mm** strip at the bottom. Thin, light gray guides run continuously
+to the paper edges. The vertical guides extend through the bottom strip.
 
 Each piece measures **70 × 94 mm**. The grid centers each image with a
 **5 mm white border on all four sides** and scales it proportionally to

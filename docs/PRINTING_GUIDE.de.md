@@ -110,6 +110,8 @@ aufgeteilte Poster verfügbar. Es nutzt bei **A4, Hochformat und 100 %** die
 Papierkanten links, rechts und oben. Schneide senkrecht bei **70 und 140 mm**
 von links. Schneide waagerecht bei **94, 188 und 282 mm** von oben.
 Der letzte Schnitt trennt unten einen Papierstreifen von **15 mm** ab.
+Die feinen hellgrauen Schnittlinien sind durchgehend bis zum Blattrand
+angelegt. Die senkrechten Linien führen durch den unteren Reststreifen.
 
 Die Stücke messen **70 × 94 mm**. Das Raster zentriert jedes Motiv mit
 **5 mm Weißraum an jeder Seite** und verkleinert es proportional auf
