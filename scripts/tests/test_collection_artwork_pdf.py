@@ -69,10 +69,13 @@ def test_export_uses_the_native_poster_overlay_and_keeps_it_inside_the_title_car
     assert len(page.images) == 1
     assert not {b"l", b"S"} & {op for _, op in page.get_contents().operations}
     embedded = page.images[0].image.convert("RGB")
-    left, top, right, bottom = ImageChops.difference(background, embedded).getbbox()
+    difference = ImageChops.difference(background, embedded)
+    left, top, right, bottom = difference.crop((0, 0, 789, 350)).getbbox()
     # A 63.5 × 88.9 mm card in the top center, with a 5 mm gutter on its sides.
     assert 270 < left < right < 520
     assert 0 < top < bottom < 350
+    signature = difference.crop((0, 735, 789, 1089)).getbbox()
+    assert signature is not None and signature[0] > 525 and signature[1] > 290
 
     localized = tmp_path / "localized.png"
     result = run_module(
@@ -117,6 +120,11 @@ def test_cards_export_draws_nine_physical_artwork_tiles_and_cutting_guides(tmp_p
         for operands, operator in operations
     ) == 9
     assert sum(operator == b"S" for _, operator in operations) == 8
+    image_keys = [str(operands[0]) for operands, operator in operations if operator == b"Do"]
+    tile = page.images[image_keys[-1]].image.convert("RGB")
+    difference = ImageChops.difference(Image.new("RGB", tile.size, "#38285d"), tile)
+    left, top, right, bottom = difference.getbbox()
+    assert 125 < left < right < tile.width and 300 < top < bottom < tile.height
 
 
 @pytest.mark.parametrize(
@@ -207,9 +215,11 @@ def test_collection_description_and_wordmark_fit_their_own_cards(tmp_path):
     title = difference.crop((270, 0, 520, 350)).getbbox()
     description = difference.crop((270, 370, 520, 720)).getbbox()
     assert title is not None and description is not None
-    left, top, right, bottom = difference.getbbox()
+    left, top, right, bottom = difference.crop((0, 0, 789, 735)).getbbox()
     assert 270 <= left < right <= 520
     assert 0 < top < 350 and 370 < bottom < 720
+    signature = difference.crop((0, 735, 789, 1089)).getbbox()
+    assert signature is not None and signature[0] > 525 and signature[1] > 290
 
 
 def test_collection_wordmark_supports_the_rounded_font_and_a_custom_palette(tmp_path):

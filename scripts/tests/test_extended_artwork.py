@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 import yaml
-from PIL import Image
+from PIL import Image, ImageChops
 from pypdf import PdfReader
 from pypdf.generic import ContentStream
 from reportlab.lib.units import mm
@@ -202,6 +202,15 @@ def test_a4_export_draws_eight_physical_cards_and_all_cutting_guides(tmp_path: P
     operations = ContentStream(page.get_contents(), reader).operations
     assert sum(op == b"Do" for _, op in operations) == 8
     assert sum(op == b"S" for _, op in operations) == 1
+    image_keys = [str(args[0]) for args, op in operations if op == b"Do"]
+    for key in image_keys[:-1]:
+        tile = page.images[key].image.convert("RGB")
+        assert tile.getextrema() == ((70, 70), (130, 130), (180, 180))
+    lower_right = page.images[image_keys[-1]].image.convert("RGB")
+    difference = ImageChops.difference(Image.new("RGB", lower_right.size, "steelblue"), lower_right)
+    left, top, right, bottom = difference.getbbox()
+    assert 450 < left < right < lower_right.width
+    assert 950 < top < bottom < lower_right.height
     transforms = [
         tuple(float(value) for value in operands)
         for operands, operator in operations

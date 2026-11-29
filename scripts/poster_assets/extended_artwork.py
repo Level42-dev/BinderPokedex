@@ -353,6 +353,7 @@ def export_artwork(
     from scripts.pdf.lib.rendering.page_renderer import PageRenderer
     from scripts.pdf.lib.rendering.poster_page_renderer import draw_poster_cards
 
+    from .finalize_comfyui_poster import draw_project_signature
     from .slice_poster import slice_artwork
 
     page_renderer = PageRenderer(cut_layout=cut_layout)
@@ -363,6 +364,8 @@ def export_artwork(
         center = loaded.crop(card_bounds(layout, CENTER)).convert("RGB")
         if center.getextrema() != ((255, 255),) * 3:
             raise ValueError("Extended artwork master must leave the middle cell blank")
+        artwork = loaded.convert("RGBA")
+    draw_project_signature(artwork)
 
     output_dir.mkdir(parents=True, exist_ok=True)
     suffix = "" if cut_layout == DEFAULT_CUT_LAYOUT else f"-{cut_layout}"
@@ -371,7 +374,9 @@ def export_artwork(
         staging = Path(stream.name)
     try:
         with TemporaryDirectory() as tiles:
-            cards = slice_artwork(master, LAYOUT_NAME, Path(tiles), skip=frozenset({CENTER}))
+            signed_master = Path(tiles) / "signed.png"
+            artwork.convert("RGB").save(signed_master, dpi=(PRINT_DPI, PRINT_DPI), compress_level=1)
+            cards = slice_artwork(signed_master, LAYOUT_NAME, Path(tiles), skip=frozenset({CENTER}))
             pdf = Canvas(str(staging), pagesize=A4, pageCompression=1, invariant=True, lang=language)
             version, source_ref = build_identity()
             pdf.setTitle(title)

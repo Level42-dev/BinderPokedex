@@ -688,8 +688,6 @@ def draw_final_text_cells(canvas, layout, manifest, scope_data, scope_dir: Path,
         header_text=header_text,
         text_content=content_config,
     )
-    if content_mode != "collection_profile":
-        draw_project_signature(canvas)
 
 
 def finalize(scope: str, input_path: Path, output_path: Path | None = None, language: str = "en") -> Path:
@@ -711,6 +709,7 @@ def finalize(scope: str, input_path: Path, output_path: Path | None = None, lang
     )
 
     draw_final_text_cells(canvas, layout, manifest, scope_data, scope_dir, language)
+    draw_project_signature(canvas)
     if output_path is None:
         output_path = input_path.with_name(f"{input_path.stem}_final.png")
     output_path.parent.mkdir(parents=True, exist_ok=True)
