@@ -7,7 +7,7 @@ Drucke 1.025+ Pokémon über 9 Generationen in 9 Sprachen. Alle Varianten, alle 
 [![Code: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE-CODE)
 [![Ausgewählte Inhalte: CC BY-NC 4.0](https://img.shields.io/badge/Ausgew%C3%A4hlte_Inhalte-CC_BY--NC_4.0-lightgrey.svg)](LICENSE-CONTENT.md)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org/)
-![v10.2](https://img.shields.io/badge/Version-v10.2-green.svg)
+![v10.3](https://img.shields.io/badge/Version-v10.3-green.svg)
 
 ---
 
@@ -29,14 +29,15 @@ Diese Primal-Startseite stammt direkt aus BinderPokedex und kann als neun
 physische Karten gedruckt werden.
 
 <!-- release-news:start -->
-### Neu in v10.2: Delta-Herrschaft und der smaragdgrüne Sturm
+### Neu in v10.3: Mehr Platz für Artwork im Binder
 
-Delta-Herrschaft ist mit 141 nummerierten Einlegern in fünf Sprachen und einem Panorama aus neun Karten dabei.
+Ein neues A4-Schnittlayout schafft Platz für größere Motive, acht Pokémon-Sammlungsposter und ein Bisasam Extended Artwork.
 
-- Drucke alle 141 Einleger zu Delta-Herrschaft in ihrer ursprünglichen Nummernfolge von #001 bis #141. Den Satz gibt es auf Deutsch, Englisch, Französisch, Spanisch und Italienisch.
-- Aus den neun Karten der Startseite setzt du ein 3×3-Panorama mit Kyogre, Mega-Rayquaza und Groudon zusammen. Setlogo und Set-Infos passen zur Sprache des jeweiligen PDFs.
+- Drucke in tatsächlicher Größe (100 %) für ein lückenloses 3×3-Raster mit feinen Schnittlinien. Das Format ist der neue Standard für ausschneidbare Poster und Binder-Einleger.
+- Lade acht Pokémon-Sammlungsposter einzeln herunter, darunter Enton, Plinfa, Glurak und Rayquaza. Beim Bisasam Extended Artwork zu Stellarkrone 143/142 bleibt das Mittelfach für deine Originalkarte frei.
+- Unten rechts steht auf jeder Artwork-Seite Binder Pokedex. Auf dem Dschungel-Poster passt Pikachus ganzer Schwanz in seinen Kartenausschnitt.
 
-**[v10.2 ansehen und PDFs herunterladen](https://github.com/Level42-dev/BinderPokedex/releases/tag/v10.2)**
+**[v10.3 ansehen und PDFs herunterladen](https://github.com/Level42-dev/BinderPokedex/releases/tag/v10.3)**
 
 Technische Details: [vollständiges Changelog](CHANGELOG.md).
 <!-- release-news:end -->
@@ -75,9 +76,9 @@ Beachte die Hinweise in deinem Download. Für Code und Inhalte gelten
 Erlaubnisse nicht rückwirkend, auch nicht für die unten verlinkten v9.0-Dateien.
 Ein verfügbarer Download oder Privatnutzung bedeutet keine Freigabe fremder Rechte.
 
-**Aktuelle Version (v10.2):** [Alle 183 PDFs](https://github.com/Level42-dev/BinderPokedex/releases/tag/v10.2) ✨ *Neu: Delta-Herrschaft ist mit 141 nummerierten Einlegern in fünf Sprachen und einem Panorama aus neun Karten dabei!*
+**Aktuelle Version (v10.3):** [Alle 183 PDFs](https://github.com/Level42-dev/BinderPokedex/releases/tag/v10.3) ✨ *Neu: Ein neues A4-Schnittlayout schafft Platz für größere Motive, acht Pokémon-Sammlungsposter und ein Bisasam Extended Artwork!*
 
-**Nach Sprache (v10.2):** 🇩🇪 [DE](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.2/binder-pokedex-de.zip) | 🇬🇧 [EN](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.2/binder-pokedex-en.zip) | 🇫🇷 [FR](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.2/binder-pokedex-fr.zip) | 🇪🇸 [ES](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.2/binder-pokedex-es.zip) | 🇮🇹 [IT](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.2/binder-pokedex-it.zip) | 🇯🇵 [JA](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.2/binder-pokedex-ja.zip) | 🇰🇷 [KO](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.2/binder-pokedex-ko.zip) | 🇨🇳 [ZH](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.2/binder-pokedex-zh_hans.zip) | 🇹🇼 [ZH-T](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.2/binder-pokedex-zh_hant.zip)
+**Nach Sprache (v10.3):** 🇩🇪 [DE](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.3/binder-pokedex-de.zip) | 🇬🇧 [EN](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.3/binder-pokedex-en.zip) | 🇫🇷 [FR](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.3/binder-pokedex-fr.zip) | 🇪🇸 [ES](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.3/binder-pokedex-es.zip) | 🇮🇹 [IT](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.3/binder-pokedex-it.zip) | 🇯🇵 [JA](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.3/binder-pokedex-ja.zip) | 🇰🇷 [KO](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.3/binder-pokedex-ko.zip) | 🇨🇳 [ZH](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.3/binder-pokedex-zh_hans.zip) | 🇹🇼 [ZH-T](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.3/binder-pokedex-zh_hant.zip)
 ---
 
 ## 📝 Release-Verlauf

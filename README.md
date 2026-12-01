@@ -7,7 +7,7 @@ Print 1,025+ Pokémon across 9 generations in 9 languages. All variants, all for
 [![Code: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE-CODE)
 [![Selected content: CC BY-NC 4.0](https://img.shields.io/badge/Selected_content-CC_BY--NC_4.0-lightgrey.svg)](LICENSE-CONTENT.md)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org/)
-![v10.2](https://img.shields.io/badge/version-v10.2-green.svg)
+![v10.3](https://img.shields.io/badge/version-v10.3-green.svg)
 
 ---
 
@@ -29,14 +29,15 @@ This Primal start page comes straight from BinderPokedex and is ready to print
 as nine physical cards.
 
 <!-- release-news:start -->
-### New in v10.2: Delta Reign and its Emerald Storm
+### New in v10.3: More room for artwork in your binder
 
-Delta Reign joins Binder Pokédex with 141 numbered inserts in five languages and a nine-card panorama.
+A new A4 cutting layout makes room for bigger artwork, eight Pokémon collection posters, and a Bulbasaur Extended Artwork Page.
 
-- Print all 141 Delta Reign inserts in their original numbered order, from #001 to #141. The set is available in German, English, French, Spanish, and Italian.
-- Cut out the opening page to assemble a 3×3 panorama of Kyogre, Mega Rayquaza, and Groudon. The set logo and details match the language of each PDF.
+- Print at actual size (100%) for a gap-free 3×3 grid with fine cutting guides. The layout is now the default for cuttable posters and binder inserts.
+- Download eight Pokémon collection posters individually, including Psyduck, Piplup, Charizard, and Rayquaza. The Bulbasaur artwork for Stellar Crown 143/142 leaves the center pocket open for your original card.
+- Every artwork page now carries the Binder Pokedex signature in the bottom-right corner. Pikachu’s full tail fits on its Jungle tile.
 
-**[Explore v10.2 and download the PDFs](https://github.com/Level42-dev/BinderPokedex/releases/tag/v10.2)**
+**[Explore v10.3 and download the PDFs](https://github.com/Level42-dev/BinderPokedex/releases/tag/v10.3)**
 
 Technical details: [full changelog](CHANGELOG.md).
 <!-- release-news:end -->
@@ -75,18 +76,18 @@ Check the notices supplied with your download. The code and content have
 change valid permissions for earlier releases, including the v9.0 files linked
 below. Download availability and personal use do not clear third-party rights.
 
-**Latest (v10.2):** [All 183 PDFs](https://github.com/Level42-dev/BinderPokedex/releases/tag/v10.2) ✨ *New: Delta Reign joins Binder Pokédex with 141 numbered inserts in five languages and a nine-card panorama!*
+**Latest (v10.3):** [All 183 PDFs](https://github.com/Level42-dev/BinderPokedex/releases/tag/v10.3) ✨ *New: A new A4 cutting layout makes room for bigger artwork, eight Pokémon collection posters, and a Bulbasaur Extended Artwork Page!*
 
-**By Language (v10.2):**
-🇩🇪 [Deutsch](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.2/binder-pokedex-de.zip) |
-🇬🇧 [English](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.2/binder-pokedex-en.zip) |
-🇫🇷 [Français](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.2/binder-pokedex-fr.zip) |
-🇪🇸 [Español](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.2/binder-pokedex-es.zip) |
-🇮🇹 [Italiano](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.2/binder-pokedex-it.zip) |
-🇯🇵 [日本語](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.2/binder-pokedex-ja.zip) |
-🇰🇷 [한국어](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.2/binder-pokedex-ko.zip) |
-🇨🇳 [简体中文](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.2/binder-pokedex-zh_hans.zip) |
-🇹🇼 [繁體中文](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.2/binder-pokedex-zh_hant.zip)
+**By Language (v10.3):**
+🇩🇪 [Deutsch](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.3/binder-pokedex-de.zip) |
+🇬🇧 [English](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.3/binder-pokedex-en.zip) |
+🇫🇷 [Français](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.3/binder-pokedex-fr.zip) |
+🇪🇸 [Español](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.3/binder-pokedex-es.zip) |
+🇮🇹 [Italiano](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.3/binder-pokedex-it.zip) |
+🇯🇵 [日本語](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.3/binder-pokedex-ja.zip) |
+🇰🇷 [한국어](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.3/binder-pokedex-ko.zip) |
+🇨🇳 [简体中文](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.3/binder-pokedex-zh_hans.zip) |
+🇹🇼 [繁體中文](https://github.com/Level42-dev/BinderPokedex/releases/download/v10.3/binder-pokedex-zh_hant.zip)
 ---
 
 ## 📝 Release History
